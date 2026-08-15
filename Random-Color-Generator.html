@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>Random Color Generator – OmniText Utility | Hue, Palette & Harmonies</title>
+  <meta name="description" content="Professional color studio for designers and developers. Generate random colors, lock favorites, explore harmonies (monochromatic, analogous, triadic), adjust HSL, and export palettes. 🎨 100% local, dark mode, hex/rgb/hsl copy.">
+  <meta name="keywords" content="random color generator, color palette, color harmony, hex color, rgb color, hsl color, dark mode, color picker, design tool">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/random-color-generator">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP + colord (lightweight color manipulation) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/colord@2.9.3/colord.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    /* custom slider */
+    input[type="range"] { appearance: none; background: var(--bg-surface); height: 4px; border-radius: 2px; }
+    input[type="range"]:focus { outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); cursor: pointer; border: none; transition: all .1s; }
+    .color-chip { transition: transform 0.1s ease, box-shadow 0.2s; cursor: pointer; }
+    .color-chip:hover { transform: scale(1.02); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    .harmony-tab { cursor: pointer; padding: 0.4rem 1rem; border-radius: 9999px; transition: all 0.2s; background: transparent; border: 1px solid var(--border-light);}
+    .harmony-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .color-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 12px; }
+  </style>
+</head>
+<body class="antialiased">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- header + dark mode toggle -->
+  <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+    <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+    <div class="flex items-center gap-2">
+      <i class="fas fa-palette text-2xl" style="color: var(--accent);"></i>
+      <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">random color generator</span></h1>
+    </div>
+    <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+      <i class="fas fa-moon"></i> <span>Dark Mode</span>
+    </button>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <!-- LEFT: MAIN COLOR STUDIO -->
+    <div class="lg:col-span-2 rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+      <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+        <h2 class="text-2xl font-bold"><i class="fas fa-eye-dropper mr-2" style="color: var(--accent);"></i>Color Studio</h2>
+        <div class="flex gap-2">
+          <button id="randomizeMainBtn" class="btn-custom rounded-full px-4 py-1 text-sm"><i class="fas fa-dice-d6"></i> Random</button>
+          <button id="lockMainBtn" class="btn-custom rounded-full px-4 py-1 text-sm"><i class="fas fa-lock-open"></i> Lock</button>
+        </div>
+      </div>
+      <!-- main hero color panel -->
+      <div id="mainColorCard" class="rounded-2xl p-8 transition-all duration-300" style="background-color: #6D5D6E;">
+        <div class="flex flex-col items-center gap-3">
+          <div id="mainColorHex" class="text-3xl font-mono font-bold bg-black/30 px-4 py-1 rounded-full backdrop-blur-sm">#6D5D6E</div>
+          <div class="flex flex-wrap justify-center gap-4 text-sm">
+            <button class="copy-code" data-format="hex"><i class="fas fa-copy"></i> HEX</button>
+            <button class="copy-code" data-format="rgb"><i class="fas fa-copy"></i> RGB</button>
+            <button class="copy-code" data-format="hsl"><i class="fas fa-copy"></i> HSL</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- adjustments: HSL sliders (real time) -->
+      <div class="mt-6 space-y-4">
+        <div><div class="flex justify-between text-sm"><span>Hue</span><span id="hueVal" class="font-mono">0°</span></div><input type="range" id="hueSlider" min="0" max="360" value="0" class="w-full"></div>
+        <div><div class="flex justify-between text-sm"><span>Saturation</span><span id="satVal" class="font-mono">0%</span></div><input type="range" id="satSlider" min="0" max="100" value="60" class="w-full"></div>
+        <div><div class="flex justify-between text-sm"><span>Lightness</span><span id="litVal" class="font-mono">0%</span></div><input type="range" id="litSlider" min="0" max="100" value="50" class="w-full"></div>
+      </div>
+      <p class="text-xs text-custom-secondary mt-3">✨ Fine-tune or lock the main color → all harmonies update automatically.</p>
+    </div>
+
+    <!-- RIGHT: FORMATS & QUICK INFO -->
+    <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+      <h3 class="text-xl font-bold mb-3"><i class="fas fa-code mr-2" style="color: var(--accent);"></i>Color Values</h3>
+      <div class="space-y-3">
+        <div class="bg-custom-surface p-3 rounded-xl flex justify-between items-center"><span class="font-mono text-sm">HEX:</span><span id="infoHex" class="font-mono">#6D5D6E</span><button data-copy="infoHex" class="text-xs btn-custom rounded-full px-2 py-0.5"><i class="fas fa-copy"></i></button></div>
+        <div class="bg-custom-surface p-3 rounded-xl flex justify-between items-center"><span class="font-mono text-sm">RGB:</span><span id="infoRgb" class="font-mono">rgb(109,93,110)</span><button data-copy="infoRgb" class="text-xs btn-custom rounded-full px-2 py-0.5"><i class="fas fa-copy"></i></button></div>
+        <div class="bg-custom-surface p-3 rounded-xl flex justify-between items-center"><span class="font-mono text-sm">HSL:</span><span id="infoHsl" class="font-mono">hsl(0,0%,43%)</span><button data-copy="infoHsl" class="text-xs btn-custom rounded-full px-2 py-0.5"><i class="fas fa-copy"></i></button></div>
+      </div>
+      <div class="mt-5 pt-3 border-t border-custom">
+        <div class="flex justify-between"><span class="text-sm">Luminance (WCAG)</span><span id="luminanceLabel" class="font-mono text-sm">---</span></div>
+        <div class="w-full bg-custom-surface rounded-full h-2 mt-1"><div id="luminanceBar" class="h-2 rounded-full bg-green-500" style="width: 50%;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARMONY SECTION -->
+  <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card mt-6">
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+      <div class="flex gap-2 flex-wrap" id="harmonyTabs">
+        <button data-harmony="mono" class="harmony-tab active">Monochromatic</button>
+        <button data-harmony="analog" class="harmony-tab">Analogous</button>
+        <button data-harmony="triadic" class="harmony-tab">Triadic</button>
+        <button data-harmony="complement" class="harmony-tab">Complementary</button>
+      </div>
+      <button id="exportPaletteBtn" class="btn-custom rounded-full px-3 py-1 text-sm"><i class="fas fa-download"></i> Export Palette (JSON/CSS)</button>
+    </div>
+    <!-- dynamic palette grid -->
+    <div id="harmonyGrid" class="color-preview-grid mt-2"></div>
+    <p class="text-xs text-custom-secondary text-center mt-4"><i class="fas fa-lightbulb"></i> Click any palette color to set as main → instantly updates all harmonies.</p>
+  </div>
+
+  <!-- SAVED / LOCKED ZONE -->
+  <div class="rounded-3xl p-5 shadow-xl border border-custom bg-custom-card mt-6">
+    <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-semibold"><i class="fas fa-heart mr-1" style="color: var(--accent);"></i> Locked Favorites</h3><button id="clearLocksBtn" class="text-xs text-custom-secondary hover:text-red-400">Clear all</button></div>
+    <div id="lockedContainer" class="flex flex-wrap gap-3 min-h-[60px] items-center"></div>
+    <div class="text-xs text-custom-secondary mt-2">⭐ Lock colors from harmony grid or main panel — saved automatically.</div>
+  </div>
+
+  <footer class="text-center text-custom-secondary text-sm mt-10 pt-6 border-t border-custom">
+    <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Random Color Generator</a> • harmonies, sliders, dark mode, local export.</p>
+  </footer>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Random Color Generator by OmniText Utility",
+  "description": "Generate, lock, mix and export colors with harmonies. HSL controls, color values, palette export.",
+  "url": "https://omnitextutility.com/tools/random-color-generator",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "All"
+}
+</script>
+
+<script>
+  (function(){
+    // ---------- DARK MODE ----------
+    const toggleBtn = document.getElementById('darkModeToggle');
+    const body = document.body;
+    const storedTheme = localStorage.getItem('color-theme');
+    if (storedTheme === 'light') { body.classList.add('light-mode'); toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode'; }
+    else { body.classList.remove('light-mode'); toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode'; }
+    toggleBtn.addEventListener('click', () => {
+      if (body.classList.contains('light-mode')) { body.classList.remove('light-mode'); localStorage.setItem('color-theme', 'dark'); toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode'; }
+      else { body.classList.add('light-mode'); localStorage.setItem('color-theme', 'light'); toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode'; }
+      setMainColor(currentColor); // re-render UI with new background style
+    });
+
+    // -------- state ----------
+    let currentColor = "#6D5D6E";
+    let lockedColors = [];      // store hex strings
+    let activeHarmony = "mono";
+    let mainLocked = false;     // lock main color
+
+    // load locked colors from localStorage
+    function loadLocks() { const stored = localStorage.getItem('color_locks'); if(stored) lockedColors = JSON.parse(stored); renderLocks(); }
+    function saveLocks() { localStorage.setItem('color_locks', JSON.stringify(lockedColors)); renderLocks(); }
+    
+    // colord helpers
+    function getColorObj(hex) { return window.colord ? colord(hex) : null; }
+    function updateUIFromColor(hex) {
+      const col = getColorObj(hex);
+      if(!col) return;
+      const hsl = col.toHsl();
+      document.getElementById('hueSlider').value = hsl.h;
+      document.getElementById('satSlider').value = hsl.s;
+      document.getElementById('litSlider').value = hsl.l;
+      document.getElementById('hueVal').innerText = hsl.h + "°";
+      document.getElementById('satVal').innerText = Math.round(hsl.s) + "%";
+      document.getElementById('litVal').innerText = Math.round(hsl.l) + "%";
+    }
+    function setMainColor(hex, pushToSliders = true) {
+      if(mainLocked && !pushToSliders) return;
+      currentColor = hex;
+      const card = document.getElementById('mainColorCard');
+      if(card) card.style.backgroundColor = hex;
+      document.getElementById('mainColorHex').innerText = hex.toUpperCase();
+      // update info panel
+      const col = getColorObj(hex);
+      if(col){
+        const rgb = col.toRgb();
+        const hsl = col.toHsl();
+        document.getElementById('infoHex').innerText = hex.toUpperCase();
+        document.getElementById('infoRgb').innerText = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+        document.getElementById('infoHsl').innerText = `hsl(${Math.round(hsl.h)}, ${Math.round(hsl.s)}%, ${Math.round(hsl.l)}%)`;
+        const lum = col.luminance();
+        const lumPercent = Math.round(lum * 100);
+        document.getElementById('luminanceLabel').innerHTML = lumPercent + "%";
+        document.getElementById('luminanceBar').style.width = lumPercent + "%";
+        if(lumPercent < 40) document.getElementById('luminanceBar').style.backgroundColor = "#f97316";
+        else if(lumPercent > 70) document.getElementById('luminanceBar').style.backgroundColor = "#22c55e";
+        else document.getElementById('luminanceBar').style.backgroundColor = "#eab308";
+      }
+      if(pushToSliders) updateUIFromColor(hex);
+      regenerateHarmonies();
+    }
+
+    // harmony generation (based on currentColor)
+    function getHarmonyPalette(baseHex, type) {
+      const base = getColorObj(baseHex);
+      if(!base) return [baseHex];
+      const hsv = base.toHsv();
+      let hues = [];
+      if(type === 'mono') hues = [0];
+      else if(type === 'analog') hues = [-30, 0, 30];
+      else if(type === 'triadic') hues = [0, 120, 240];
+      else if(type === 'complement') hues = [0, 180];
+      else hues = [0];
+      return hues.map(offset => {
+        let newHue = (hsv.h + offset + 360) % 360;
+        return colord({ h: newHue, s: hsv.s, v: hsv.v }).toHex();
+      });
+    }
+    function regenerateHarmonies() {
+      const palette = getHarmonyPalette(currentColor, activeHarmony);
+      const container = document.getElementById('harmonyGrid');
+      if(!container) return;
+      container.innerHTML = palette.map(hex => `
+        <div class="color-chip rounded-xl p-3 text-center transition-all" style="background-color: ${hex};">
+          <div class="text-xs font-mono bg-black/30 rounded-full px-1 py-0.5 text-white inline-block">${hex.toUpperCase()}</div>
+          <button class="copy-palette-color mt-1 text-[10px] bg-white/20 rounded-full px-2 py-0.5 w-full" data-hex="${hex}"><i class="fas fa-copy"></i> Copy</button>
+          <button class="lock-palette-color mt-1 text-[10px] bg-white/20 rounded-full px-2 py-0.5 w-full" data-hex="${hex}"><i class="fas fa-heart"></i> Lock</button>
+        </div>
+      `).join('');
+      // attach events
+      document.querySelectorAll('.copy-palette-color').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const hex = btn.getAttribute('data-hex');
+          copyToClipboard(hex);
+        });
+      });
+      document.querySelectorAll('.lock-palette-color').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const hex = btn.getAttribute('data-hex');
+          addLockedColor(hex);
+        });
+      });
+      // click on whole chip to set as main color
+      document.querySelectorAll('.color-chip').forEach((chip, idx) => {
+        chip.addEventListener('click', (e) => {
+          if(e.target.tagName === 'BUTTON') return;
+          const hex = palette[idx];
+          setMainColor(hex, true);
+        });
+      });
+    }
+
+    // locked colors logic
+    function addLockedColor(hex) {
+      if(!lockedColors.includes(hex)) { lockedColors.push(hex); saveLocks(); }
+      else { lockedColors = lockedColors.filter(c => c !== hex); saveLocks(); }
+    }
+    function renderLocks() {
+      const container = document.getElementById('lockedContainer');
+      container.innerHTML = lockedColors.map(hex => `
+        <div class="rounded-lg flex items-center gap-2 px-3 py-1 shadow-sm" style="background-color: ${hex};">
+          <span class="text-xs font-mono text-white drop-shadow">${hex}</span>
+          <button class="removeLock text-white text-xs" data-hex="${hex}"><i class="fas fa-times-circle"></i></button>
+          <button class="useLock text-white text-xs" data-hex="${hex}"><i class="fas fa-arrow-right"></i></button>
+        </div>
+      `).join('');
+      if(lockedColors.length === 0) container.innerHTML = '<span class="text-custom-secondary text-sm">No locked colors — click ❤️ on any palette color.</span>';
+      document.querySelectorAll('.removeLock').forEach(btn => {
+        btn.addEventListener('click', (e) => { const hex = btn.getAttribute('data-hex'); lockedColors = lockedColors.filter(c => c !== hex); saveLocks(); });
+      });
+      document.querySelectorAll('.useLock').forEach(btn => {
+        btn.addEventListener('click', (e) => { const hex = btn.getAttribute('data-hex'); setMainColor(hex, true); });
+      });
+    }
+    function clearLocks() { lockedColors = []; saveLocks(); }
+
+    // HSL sliders
+    function updateFromSliders() {
+      if(mainLocked) return;
+      const h = parseFloat(document.getElementById('hueSlider').value);
+      const s = parseFloat(document.getElementById('satSlider').value);
+      const l = parseFloat(document.getElementById('litSlider').value);
+      const col = colord({ h, s, l });
+      const hex = col.toHex();
+      setMainColor(hex, false);
+    }
+    document.getElementById('hueSlider').addEventListener('input', updateFromSliders);
+    document.getElementById('satSlider').addEventListener('input', updateFromSliders);
+    document.getElementById('litSlider').addEventListener('input', updateFromSliders);
+    
+    // random main color
+    function randomMainColor() {
+      if(mainLocked) return;
+      const randomHex = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+      setMainColor(randomHex, true);
+    }
+    document.getElementById('randomizeMainBtn').addEventListener('click', randomMainColor);
+    document.getElementById('lockMainBtn').addEventListener('click', () => {
+      mainLocked = !mainLocked;
+      const btn = document.getElementById('lockMainBtn');
+      if(mainLocked) { btn.innerHTML = '<i class="fas fa-lock"></i> Locked'; btn.classList.add('bg-[var(--accent)]','text-white'); }
+      else { btn.innerHTML = '<i class="fas fa-lock-open"></i> Lock'; btn.classList.remove('bg-[var(--accent)]','text-white'); }
+    });
+
+    // harmony selector
+    document.querySelectorAll('#harmonyTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeHarmony = btn.getAttribute('data-harmony');
+        document.querySelectorAll('#harmonyTabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        regenerateHarmonies();
+      });
+    });
+
+    // copy utilities
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text);
+      gsap.to({}, { duration: 0.3, onComplete: () => {
+        const flash = document.createElement('div');
+        flash.innerText = 'Copied!'; flash.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-4 py-2 rounded-full text-sm z-50';
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 1200);
+      }});
+    }
+    document.querySelectorAll('.copy-code').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const format = btn.getAttribute('data-format');
+        let value = '';
+        if(format === 'hex') value = currentColor;
+        else if(format === 'rgb') value = document.getElementById('infoRgb').innerText;
+        else if(format === 'hsl') value = document.getElementById('infoHsl').innerText;
+        copyToClipboard(value);
+      });
+    });
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => { const id = btn.getAttribute('data-copy'); const text = document.getElementById(id).innerText; copyToClipboard(text); });
+    });
+    document.getElementById('clearLocksBtn').addEventListener('click', clearLocks);
+    
+    // export palette as JSON/CSS
+    function exportPalette() {
+      const palette = getHarmonyPalette(currentColor, activeHarmony);
+      const css = `:root {\n${palette.map((c,i) => `  --color-${i+1}: ${c};`).join('\n')}\n}`;
+      const data = { harmony: activeHarmony, base: currentColor, palette };
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([`/* CSS Variables */\n${css}\n\n/* JSON Palette */\n${jsonStr}`], {type: 'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `palette-${Date.now()}.txt`; a.click(); URL.revokeObjectURL(url);
+    }
+    document.getElementById('exportPaletteBtn').addEventListener('click', exportPalette);
+
+    // init
+    loadLocks();
+    setMainColor("#6D5D6E", true);
+    gsap.fromTo(".rounded-3xl", { opacity: 0, y: 25 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power3.out" });
+  })();
+</script>
+</body>
+</html>

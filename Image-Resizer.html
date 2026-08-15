@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Image Resizer – OmniText Utility | Free, Private & Instant</title>
+  <meta name="description" content="Free, privacy-first image resizer. Resize JPG, PNG, WEBP images instantly with custom dimensions or presets. 100% local, no upload required.">
+  <meta name="keywords" content="image resizer, free image resizer, resize image online, privacy image tool, batch image resizer, jpg resize, png resize, webp resize">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/image-resizer">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP + Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  
+  <style>
+    /* Custom color variables (same palette as all tools) */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    input, select, textarea {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: block;
+    }
+    /* Custom scrollbar */
+    .overflow-auto::-webkit-scrollbar {
+      width: 6px;
+    }
+    .overflow-auto::-webkit-scrollbar-track {
+      background: var(--bg-surface);
+      border-radius: 10px;
+    }
+    .overflow-auto::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Navbar -->
+    <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+        <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+      <div class="flex items-center gap-2">
+        <i class="fas fa-expand-alt text-2xl" style="color: var(--accent);"></i>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">image resizer</span></h1>
+      </div>
+      <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8">
+      <!-- Left: Controls -->
+      <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+        <h2 class="text-2xl font-bold mb-4"><i class="fas fa-sliders-h mr-2" style="color: var(--accent);"></i>Resize Settings</h2>
+        
+        <!-- Image Upload -->
+        <div class="mb-6">
+          <label><i class="fas fa-cloud-upload-alt mr-1"></i> Upload Image</label>
+          <div class="mt-2 flex items-center gap-3">
+            <button id="uploadBtn" class="btn-custom rounded-full py-2 px-4 text-sm flex items-center gap-2">
+              <i class="fas fa-folder-open"></i> Select Image
+            </button>
+            <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+            <span id="fileName" class="text-sm text-custom-secondary">No file selected</span>
+          </div>
+        </div>
+
+        <!-- Batch Upload (Multiple Files) -->
+        <div class="mb-6">
+          <label><i class="fas fa-layer-group mr-1"></i> Batch Upload (Multiple Files)</label>
+          <div class="mt-2">
+            <button id="batchUploadBtn" class="btn-custom rounded-full py-2 px-4 text-sm flex items-center gap-2">
+              <i class="fas fa-images"></i> Select Multiple Images
+            </button>
+            <input type="file" id="batchInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+            <span id="batchCount" class="text-sm text-custom-secondary ml-3">0 files selected</span>
+          </div>
+        </div>
+        
+        <!-- Dimensions -->
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label>Width (px)</label>
+            <input type="number" id="widthInput" class="w-full" placeholder="Width" value="800">
+          </div>
+          <div>
+            <label>Height (px)</label>
+            <input type="number" id="heightInput" class="w-full" placeholder="Height" value="600">
+          </div>
+        </div>
+        
+        <!-- Presets / Quick Sizes -->
+        <div class="mb-4">
+          <label><i class="fas fa-th-large mr-1"></i> Quick Sizes</label>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button data-width="1920" data-height="1080" class="preset-btn btn-custom rounded-full text-xs py-1 px-3">1920x1080 (HD)</button>
+            <button data-width="1280" data-height="720" class="preset-btn btn-custom rounded-full text-xs py-1 px-3">1280x720 (HD)</button>
+            <button data-width="1080" data-height="1080" class="preset-btn btn-custom rounded-full text-xs py-1 px-3">1080x1080 (IG)</button>
+            <button data-width="1080" data-height="1350" class="preset-btn btn-custom rounded-full text-xs py-1 px-3">1080x1350 (Portrait)</button>
+            <button data-width="1200" data-height="630" class="preset-btn btn-custom rounded-full text-xs py-1 px-3">1200x630 (Facebook)</button>
+            <button data-width="1024" data-height="1024" class="preset-btn btn-custom rounded-full text-xs py-1 px-3">1024x1024 (Square)</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 mb-4">
+          <input type="checkbox" id="aspectLock" checked class="w-4 h-4 accent-[var(--accent)]">
+          <label class="text-sm">Lock Aspect Ratio (maintain proportions)</label>
+        </div>
+
+        <!-- Format & Quality -->
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label>Output Format</label>
+            <select id="formatSelect" class="w-full">
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WEBP</option>
+            </select>
+          </div>
+          <div>
+            <label>Quality (1-100)</label>
+            <div class="flex items-center gap-2">
+              <input type="range" id="qualitySlider" min="1" max="100" value="92" class="flex-1">
+              <span id="qualityValue" class="text-sm w-8 text-center">92</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-3 mt-6">
+          <button id="resizeBtn" class="flex-1 btn-custom rounded-full py-2 font-semibold flex items-center justify-center gap-2">
+            <i class="fas fa-magic"></i> Resize Image
+          </button>
+          <button id="resetBtn" class="btn-custom rounded-full px-4 py-2 flex items-center gap-2">
+            <i class="fas fa-undo-alt"></i> Reset
+          </button>
+        </div>
+        
+        <div id="batchControls" class="hidden mt-4 p-3 rounded-xl bg-custom-surface border border-custom">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold">Batch Queue (<span id="queueCount">0</span>)</span>
+            <button id="clearQueueBtn" class="text-xs text-red-400 hover:text-red-300">Clear Queue</button>
+          </div>
+          <div id="queueList" class="max-h-40 overflow-y-auto space-y-1 text-xs"></div>
+          <button id="processBatchBtn" class="mt-3 w-full btn-custom rounded-full py-1.5 text-sm">Process All (Download as ZIP)</button>
+        </div>
+
+        <div class="mt-6 p-3 rounded-xl bg-custom-surface border border-custom">
+          <div class="flex items-start gap-2 text-xs">
+            <i class="fas fa-shield-alt text-[var(--accent)] mt-0.5"></i>
+            <p class="text-custom-secondary"><strong>🔒 100% private</strong> — All processing happens locally in your browser. Images never leave your device. No uploads, no servers, no tracking.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Preview & Output -->
+      <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card flex flex-col">
+        <h2 class="text-2xl font-bold mb-4"><i class="fas fa-eye mr-2" style="color: var(--accent);"></i>Preview</h2>
+        
+        <!-- Image Preview Area -->
+        <div class="flex-1 flex flex-col items-center justify-center min-h-[300px] bg-custom-surface rounded-xl p-4">
+          <div id="previewPlaceholder" class="text-center text-custom-secondary">
+            <i class="fas fa-image text-5xl mb-3 opacity-40"></i>
+            <p>No image selected. Click "Select Image" to start.</p>
+          </div>
+          <img id="previewImage" class="max-w-full max-h-[300px] object-contain hidden rounded-lg shadow-md" alt="Preview">
+        </div>
+
+        <!-- Original & Resized Info -->
+        <div class="grid grid-cols-2 gap-4 mt-4 text-sm">
+          <div class="p-3 rounded-xl bg-custom-surface">
+            <p class="text-custom-secondary font-semibold mb-1">Original</p>
+            <p id="originalSize">-</p>
+            <p id="originalDim">-</p>
+          </div>
+          <div class="p-3 rounded-xl bg-custom-surface">
+            <p class="text-custom-secondary font-semibold mb-1">Resized</p>
+            <p id="resizedSize">-</p>
+            <p id="resizedDim">-</p>
+          </div>
+        </div>
+
+        <!-- Download Button -->
+        <button id="downloadBtn" class="mt-4 w-full btn-custom rounded-full py-2 font-semibold flex items-center justify-center gap-2">
+          <i class="fas fa-download"></i> Download Resized Image
+        </button>
+      </div>
+    </div>
+
+    <footer class="text-center text-custom-secondary text-sm mt-12 pt-6 border-t border-custom">
+      <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Image Resizer</a> • Fast, private, free</p>
+    </footer>
+  </div>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Image Resizer by OmniText Utility",
+    "description": "Resize images online for free. JPG, PNG, WEBP. 100% client-side, private, no upload.",
+    "url": "https://omnitextutility.com/tools/image-resizer",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // Dark mode toggle
+      const toggleBtn = document.getElementById('darkModeToggle');
+      const body = document.body;
+      const storedTheme = localStorage.getItem('img-theme');
+      if (storedTheme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      } else {
+        body.classList.remove('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      }
+      toggleBtn.addEventListener('click', () => {
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          localStorage.setItem('img-theme', 'dark');
+          toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+        } else {
+          body.classList.add('light-mode');
+          localStorage.setItem('img-theme', 'light');
+          toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+      });
+
+      // DOM elements
+      const imageInput = document.getElementById('imageInput');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const fileNameSpan = document.getElementById('fileName');
+      const previewImg = document.getElementById('previewImage');
+      const previewPlaceholder = document.getElementById('previewPlaceholder');
+      const widthInput = document.getElementById('widthInput');
+      const heightInput = document.getElementById('heightInput');
+      const aspectLock = document.getElementById('aspectLock');
+      const formatSelect = document.getElementById('formatSelect');
+      const qualitySlider = document.getElementById('qualitySlider');
+      const qualityValue = document.getElementById('qualityValue');
+      const resizeBtn = document.getElementById('resizeBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const originalSizeSpan = document.getElementById('originalSize');
+      const originalDimSpan = document.getElementById('originalDim');
+      const resizedSizeSpan = document.getElementById('resizedSize');
+      const resizedDimSpan = document.getElementById('resizedDim');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      
+      // Batch elements
+      const batchUploadBtn = document.getElementById('batchUploadBtn');
+      const batchInput = document.getElementById('batchInput');
+      const batchCountSpan = document.getElementById('batchCount');
+      const batchControls = document.getElementById('batchControls');
+      const queueListDiv = document.getElementById('queueList');
+      const queueCountSpan = document.getElementById('queueCount');
+      const clearQueueBtn = document.getElementById('clearQueueBtn');
+      const processBatchBtn = document.getElementById('processBatchBtn');
+      
+      let currentImageFile = null;
+      let currentResizedBlob = null;
+      let batchFiles = [];
+      
+      // Helper to format file size
+      function formatFileSize(bytes) {
+        if (!bytes) return '-';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+      
+      // Handle image selection
+      uploadBtn.addEventListener('click', () => imageInput.click());
+      imageInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          currentImageFile = e.target.files[0];
+          fileNameSpan.textContent = currentImageFile.name;
+          const url = URL.createObjectURL(currentImageFile);
+          previewImg.onload = () => {
+            URL.revokeObjectURL(url);
+            updateOriginalInfo(currentImageFile, previewImg.naturalWidth, previewImg.naturalHeight);
+          };
+          previewImg.src = url;
+          previewImg.classList.remove('hidden');
+          previewPlaceholder.classList.add('hidden');
+          // Auto set dimensions to original
+          const img = new Image();
+          img.onload = function() {
+            widthInput.value = this.width;
+            heightInput.value = this.height;
+          };
+          img.src = url;
+        }
+      });
+      
+      function updateOriginalInfo(file, width, height) {
+        originalSizeSpan.textContent = formatFileSize(file.size);
+        originalDimSpan.textContent = `${width} x ${height} px`;
+      }
+      
+      function updateResizedInfo(blob, width, height) {
+        resizedSizeSpan.textContent = formatFileSize(blob.size);
+        resizedDimSpan.textContent = `${width} x ${height} px`;
+      }
+      
+      // Aspect ratio locking
+      let isUpdating = false;
+      widthInput.addEventListener('input', () => {
+        if (aspectLock.checked && !isUpdating && previewImg.complete && previewImg.naturalWidth) {
+          isUpdating = true;
+          const ratio = previewImg.naturalHeight / previewImg.naturalWidth;
+          heightInput.value = Math.round(widthInput.value * ratio);
+          isUpdating = false;
+        }
+      });
+      heightInput.addEventListener('input', () => {
+        if (aspectLock.checked && !isUpdating && previewImg.complete && previewImg.naturalWidth) {
+          isUpdating = true;
+          const ratio = previewImg.naturalWidth / previewImg.naturalHeight;
+          widthInput.value = Math.round(heightInput.value * ratio);
+          isUpdating = false;
+        }
+      });
+      
+      // Quality slider
+      qualitySlider.addEventListener('input', () => {
+        qualityValue.textContent = qualitySlider.value;
+      });
+      
+      // Preset sizes
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = parseInt(btn.getAttribute('data-width'));
+          const h = parseInt(btn.getAttribute('data-height'));
+          widthInput.value = w;
+          heightInput.value = h;
+        });
+      });
+      
+      // Resize image function (client-side canvas)
+      async function resizeImage(file, targetWidth, targetHeight, format, quality) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+            canvas.toBlob(blob => {
+              if (blob) resolve(blob);
+              else reject('Failed to create blob');
+            }, format, quality / 100);
+          };
+          img.onerror = reject;
+          img.src = URL.createObjectURL(file);
+        });
+      }
+      
+      // Main resize action
+      resizeBtn.addEventListener('click', async () => {
+        if (!currentImageFile) {
+          alert('Please select an image first');
+          return;
+        }
+        const targetWidth = parseInt(widthInput.value);
+        const targetHeight = parseInt(heightInput.value);
+        if (isNaN(targetWidth) || isNaN(targetHeight) || targetWidth <= 0 || targetHeight <= 0) {
+          alert('Enter valid dimensions');
+          return;
+        }
+        resizeBtn.disabled = true;
+        resizeBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Processing...';
+        try {
+          const resized = await resizeImage(currentImageFile, targetWidth, targetHeight, formatSelect.value, parseInt(qualitySlider.value));
+          currentResizedBlob = resized;
+          updateResizedInfo(resized, targetWidth, targetHeight);
+          
+          // Update preview to show resized
+          const url = URL.createObjectURL(resized);
+          previewImg.src = url;
+          previewImg.onload = () => URL.revokeObjectURL(url);
+        } catch (err) {
+          console.error(err);
+          alert('Resize failed: ' + err.message);
+        } finally {
+          resizeBtn.disabled = false;
+          resizeBtn.innerHTML = '<i class="fas fa-magic"></i> Resize Image';
+        }
+      });
+      
+      // Download resized image
+      downloadBtn.addEventListener('click', () => {
+        if (!currentResizedBlob) {
+          alert('Please resize an image first');
+          return;
+        }
+        const a = document.createElement('a');
+        const ext = formatSelect.value.split('/')[1];
+        a.download = `resized-${Date.now()}.${ext}`;
+        a.href = URL.createObjectURL(currentResizedBlob);
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      
+      // Reset everything
+      resetBtn.addEventListener('click', () => {
+        imageInput.value = '';
+        fileNameSpan.textContent = 'No file selected';
+        currentImageFile = null;
+        currentResizedBlob = null;
+        previewImg.classList.add('hidden');
+        previewPlaceholder.classList.remove('hidden');
+        widthInput.value = '800';
+        heightInput.value = '600';
+        originalSizeSpan.textContent = '-';
+        originalDimSpan.textContent = '-';
+        resizedSizeSpan.textContent = '-';
+        resizedDimSpan.textContent = '-';
+        // Reset batch
+        batchFiles = [];
+        updateBatchUI();
+      });
+      
+      // Batch upload logic
+      batchUploadBtn.addEventListener('click', () => batchInput.click());
+      batchInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          batchFiles = Array.from(e.target.files);
+          updateBatchUI();
+        }
+      });
+      
+      function updateBatchUI() {
+        batchCountSpan.textContent = `${batchFiles.length} files selected`;
+        if (batchFiles.length > 0) {
+          batchControls.classList.remove('hidden');
+          queueCountSpan.textContent = batchFiles.length;
+          queueListDiv.innerHTML = batchFiles.map((f, idx) => `
+            <div class="flex justify-between items-center p-1 border-b border-custom">
+              <span class="truncate max-w-[200px]">${f.name}</span>
+              <button class="remove-from-queue text-red-400 hover:text-red-300 text-xs" data-index="${idx}"><i class="fas fa-times"></i></button>
+            </div>
+          `).join('');
+          document.querySelectorAll('.remove-from-queue').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              const idx = parseInt(btn.getAttribute('data-index'));
+              batchFiles.splice(idx, 1);
+              updateBatchUI();
+            });
+          });
+        } else {
+          batchControls.classList.add('hidden');
+        }
+      }
+      
+      clearQueueBtn.addEventListener('click', () => {
+        batchFiles = [];
+        batchInput.value = '';
+        updateBatchUI();
+      });
+      
+      processBatchBtn.addEventListener('click', async () => {
+        if (batchFiles.length === 0) return;
+        const targetWidth = parseInt(widthInput.value);
+        const targetHeight = parseInt(heightInput.value);
+        const format = formatSelect.value;
+        const quality = parseInt(qualitySlider.value);
+        processBatchBtn.disabled = true;
+        processBatchBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Processing...';
+        
+        const zip = new JSZip();
+        for (let i = 0; i < batchFiles.length; i++) {
+          const file = batchFiles[i];
+          try {
+            const resized = await resizeImage(file, targetWidth, targetHeight, format, quality);
+            const ext = format.split('/')[1];
+            zip.file(`${file.name.split('.')[0]}_resized.${ext}`, resized);
+          } catch (err) {
+            console.error(`Failed to resize ${file.name}`, err);
+          }
+        }
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.download = `resized-images-${Date.now()}.zip`;
+        a.href = URL.createObjectURL(zipBlob);
+        a.click();
+        URL.revokeObjectURL(a.href);
+        processBatchBtn.disabled = false;
+        processBatchBtn.innerHTML = 'Process All (Download as ZIP)';
+      });
+      
+      // Load JSZip for batch downloading
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      document.head.appendChild(script);
+      
+      // GSAP entrance animation
+      gsap.fromTo(".lg\\:grid-cols-2 > div", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: "power3.out" });
+    })();
+  </script>
+</body>
+</html>

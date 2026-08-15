@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Image Compressor – OmniText Utility | Live Preview & Batch</title>
+  <meta name="description" content="Free, private image compressor with live preview, batch processing, dark mode. Compress JPG, PNG, WebP locally. No upload.">
+  <meta name="keywords" content="image compressor, live preview, batch compression, private">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/image-compressor">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.2s; }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom { background-color: transparent; border: 1.5px solid var(--accent); color: var(--text-primary); transition: all 0.2s ease; }
+    .btn-custom:hover { background-color: var(--accent); color: white; border-color: var(--accent); }
+    input, select, textarea { background-color: var(--bg-surface); border: 1px solid var(--border-light); color: var(--text-primary); border-radius: 12px; padding: 8px 12px; }
+    .tab-btn.active { background-color: var(--accent); color: white; }
+    .preview-img { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 12px; }
+    .result-item { transition: all 0.2s; }
+  </style>
+</head>
+<body class="antialiased">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+  
+  <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+      <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+    <div class="flex items-center gap-2"><i class="fas fa-compress-alt text-2xl" style="color: var(--accent);"></i><h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">image compressor</span></h1></div>
+    <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition"><i class="fas fa-moon"></i> <span>Dark Mode</span></button>
+  </div>
+  <div class="flex gap-3 mb-4 border-b border-custom pb-2">
+    <button id="simpleTab" class="tab-btn active px-5 py-2 rounded-full font-medium transition">Simple Mode</button>
+    <button id="advancedTab" class="tab-btn px-5 py-2 rounded-full font-medium btn-custom transition">Advanced Mode</button>
+  </div>
+  <!-- Simple Mode -->
+  <div id="simpleMode" class="space-y-6">
+    <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+      <h2 class="text-2xl font-bold mb-4"><i class="fas fa-sliders-h mr-2" style="color: var(--accent);"></i>Quick Compress</h2>
+      <div class="mb-6"><label><i class="fas fa-cloud-upload-alt mr-1"></i> Upload Image(s)</label><div class="mt-2 flex flex-wrap gap-3 items-center"><button id="simpleUploadBtn" class="btn-custom rounded-full py-2 px-4 text-sm flex items-center gap-2"><i class="fas fa-folder-open"></i> Select Files</button><input type="file" id="simpleFileInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden"><span id="simpleFileCount" class="text-sm text-custom-secondary">No files selected</span></div></div>
+      <div class="mb-6"><label>Compression Quality <span id="simpleQualityVal" class="text-[var(--accent)]">75</span>%</label><input type="range" id="simpleQuality" min="1" max="100" value="75" class="w-full"></div>
+      <div class="mb-6"><label>Output Format</label><select id="simpleFormat" class="w-full sm:w-auto"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+      <button id="simpleProcessBtn" class="w-full btn-custom rounded-full py-3 font-semibold flex items-center justify-center gap-2"><i class="fas fa-magic"></i> Compress Images</button>
+    </div>
+    <div id="simplePreviewCard" class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card hidden"><h3 class="text-lg font-bold mb-3"><i class="fas fa-eye mr-2" style="color: var(--accent);"></i>Live Preview (first image)</h3><div class="grid grid-cols-2 gap-4 text-center"><div><p class="text-sm text-custom-secondary mb-1">Original</p><img id="simpleOriginalPreview" class="preview-img mx-auto" alt="Original"></div><div><p class="text-sm text-custom-secondary mb-1">Compressed <span id="simplePreviewQuality">(75%)</span></p><img id="simpleCompressedPreview" class="preview-img mx-auto" alt="Compressed"></div></div><div class="text-xs text-custom-secondary text-center mt-2"><span id="simplePreviewStats"></span></div></div>
+  </div>
+  <!-- Advanced Mode -->
+  <div id="advancedMode" class="hidden space-y-6">
+    <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+      <h2 class="text-2xl font-bold mb-4"><i class="fas fa-tools mr-2" style="color: var(--accent);"></i>Advanced Compression</h2>
+      <div class="mb-6"><label><i class="fas fa-images mr-1"></i> Upload Images</label><div class="mt-2 flex flex-wrap gap-3 items-center"><button id="advUploadBtn" class="btn-custom rounded-full py-2 px-4 text-sm flex items-center gap-2"><i class="fas fa-folder-open"></i> Select Files</button><input type="file" id="advFileInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden"><span id="advFileCount" class="text-sm text-custom-secondary">0 files selected</span></div></div>
+      <div class="grid md:grid-cols-2 gap-6 mb-6"><div><label>Quality <span id="advQualityVal" class="text-[var(--accent)]">85</span>%</label><input type="range" id="advQuality" min="1" max="100" value="85" class="w-full"></div><div><label>Output Format</label><select id="advFormat" class="w-full"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div><div><label>Resize Width (px)</label><input type="number" id="advWidth" placeholder="Keep original" class="w-full"></div><div><label>Resize Height (px)</label><input type="number" id="advHeight" placeholder="Keep original" class="w-full"></div></div>
+      <div class="flex items-center gap-3 mb-6"><input type="checkbox" id="advAspectLock" checked class="w-4 h-4 accent-[var(--accent)]"><label class="text-sm">Maintain aspect ratio</label></div>
+      <button id="advProcessBtn" class="w-full btn-custom rounded-full py-3 font-semibold flex items-center justify-center gap-2"><i class="fas fa-magic"></i> Compress (Advanced)</button>
+    </div>
+    <div id="advPreviewCard" class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card hidden"><h3 class="text-lg font-bold mb-3"><i class="fas fa-eye mr-2" style="color: var(--accent);"></i>Live Preview (first image)</h3><div class="grid grid-cols-2 gap-4 text-center"><div><p class="text-sm text-custom-secondary">Original</p><img id="advOriginalPreview" class="preview-img mx-auto" alt="Original"></div><div><p class="text-sm text-custom-secondary">Compressed</p><img id="advCompressedPreview" class="preview-img mx-auto" alt="Compressed"></div></div><div class="text-xs text-custom-secondary text-center mt-2"><span id="advPreviewStats"></span></div></div>
+  </div>
+  <!-- Results Panel -->
+  <div id="resultsPanel" class="mt-8 rounded-3xl p-6 shadow-xl border border-custom bg-custom-card hidden"><div class="flex justify-between items-center mb-4 flex-wrap gap-2"><h2 class="text-2xl font-bold"><i class="fas fa-chart-line mr-2" style="color: var(--accent);"></i>Compression Results</h2><button id="downloadAllZip" class="btn-custom rounded-full px-4 py-1.5 text-sm flex items-center gap-1"><i class="fas fa-download"></i> Download All as ZIP</button></div><div id="resultsList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2"></div></div>
+  <div class="mt-8 p-4 rounded-xl bg-custom-surface border border-custom"><div class="flex items-start gap-3"><i class="fas fa-shield-alt text-[var(--accent)] mt-1 text-xl"></i><div class="text-sm text-custom-secondary"><p class="font-semibold text-[var(--text-primary)] mb-1">🔒 100% Private & Offline</p><p>All processing happens locally. Live preview updates with quality changes. Batch ZIP download works.</p></div></div></div>
+  <footer class="text-center text-custom-secondary text-sm mt-8 pt-6 border-t border-custom"><p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Image Compressor</a> • Live preview, download working</p></footer>
+</div>
+<script>
+(function() {
+  // Dark mode
+  const toggleBtn = document.getElementById('darkModeToggle');
+  const body = document.body;
+  const saved = localStorage.getItem('imgcomp-theme');
+  if (saved === 'light') { body.classList.add('light-mode'); toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode'; } else { body.classList.remove('light-mode'); toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode'; }
+  toggleBtn.addEventListener('click', () => { if (body.classList.contains('light-mode')) { body.classList.remove('light-mode'); localStorage.setItem('imgcomp-theme', 'dark'); toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode'; } else { body.classList.add('light-mode'); localStorage.setItem('imgcomp-theme', 'light'); toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode'; } });
+  // Tab switching
+  const simpleTab = document.getElementById('simpleTab'), advTab = document.getElementById('advancedTab');
+  const simpleDiv = document.getElementById('simpleMode'), advDiv = document.getElementById('advancedMode');
+  simpleTab.addEventListener('click', () => { simpleTab.classList.add('active'); simpleTab.classList.remove('btn-custom'); advTab.classList.remove('active'); advTab.classList.add('btn-custom'); simpleDiv.classList.remove('hidden'); advDiv.classList.add('hidden'); });
+  advTab.addEventListener('click', () => { advTab.classList.add('active'); advTab.classList.remove('btn-custom'); simpleTab.classList.remove('active'); simpleTab.classList.add('btn-custom'); advDiv.classList.remove('hidden'); simpleDiv.classList.add('hidden'); });
+  // Helper functions
+  function formatFileSize(b) { if (!b) return '-'; if (b < 1024) return b + ' B'; if (b < 1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+  async function getImageDimensions(file) { return new Promise((res) => { const img = new Image(); img.onload = () => { res({width: img.width, height: img.height}); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(file); }); }
+  async function compressImage(file, opts) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (opts.width && opts.height) {
+          if (opts.aspectLock) { const ratio = img.width/img.height; w = opts.width; h = Math.round(w/ratio); }
+          else { w = opts.width; h = opts.height; }
+        } else if (opts.width) { const ratio = img.width/img.height; w = opts.width; h = Math.round(w/ratio); }
+        else if (opts.height) { const ratio = img.width/img.height; h = opts.height; w = Math.round(h*ratio); }
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => { URL.revokeObjectURL(url); blob ? resolve(blob) : reject('compression failed'); }, opts.format, opts.quality/100);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject('load error'); };
+      img.src = url;
+    });
+  }
+  // Update live preview for given image file and options, set preview image elements
+  async function updateLivePreview(file, opts, originalImgId, compressedImgId, statsSpanId, qualitySpanId = null) {
+    if (!file) return;
+    const originalUrl = URL.createObjectURL(file);
+    const originalImg = document.getElementById(originalImgId);
+    const compressedImg = document.getElementById(compressedImgId);
+    if (originalImg) originalImg.src = originalUrl;
+    try {
+      const compressedBlob = await compressImage(file, opts);
+      const compressedUrl = URL.createObjectURL(compressedBlob);
+      if (compressedImg) compressedImg.src = compressedUrl;
+      const origSize = formatFileSize(file.size), compSize = formatFileSize(compressedBlob.size);
+      const saving = ((1 - compressedBlob.size / file.size)*100).toFixed(1);
+      const statsSpan = document.getElementById(statsSpanId);
+      if (statsSpan) statsSpan.innerText = `Original: ${origSize} → Compressed: ${compSize} (${saving}% saved)`;
+      if (qualitySpanId) document.getElementById(qualitySpanId).innerText = `(${opts.quality}%)`;
+      // Store blob for potential later? Not needed here
+    } catch(e) { console.warn(e); if(document.getElementById(statsSpanId)) document.getElementById(statsSpanId).innerText = 'Preview error'; }
+  }
+  // Process files and display results
+  let currentResults = []; // store results for download
+  async function processFiles(files, options, onProgress) {
+    const results = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const start = performance.now();
+      try {
+        const dims = await getImageDimensions(f);
+        const compressed = await compressImage(f, options);
+        const compDims = await getImageDimensions(compressed);
+        const saving = ((1 - compressed.size / f.size)*100).toFixed(1);
+        results.push({ file: f, blob: compressed, origSize: f.size, compSize: compressed.size, origDim: `${dims.width}×${dims.height}`, compDim: `${compDims.width}×${compDims.height}`, saving, time: (performance.now()-start).toFixed(0), format: options.format.split('/')[1].toUpperCase() });
+      } catch(e) { results.push({ file: f, error: true, origSize: f.size }); }
+      if (onProgress) onProgress(i+1, files.length);
+    }
+    return results;
+  }
+  function renderResults(results) {
+    const panel = document.getElementById('resultsPanel');
+    const list = document.getElementById('resultsList');
+    if (!results.length) return;
+    panel.classList.remove('hidden');
+    list.innerHTML = results.map((r, idx) => {
+      if (r.error) return `<div class="p-3 rounded-xl bg-custom-surface border border-red-500/30"><strong>${escapeHtml(r.file.name)}</strong> <span class="text-red-400">Failed</span></div>`;
+      const origFmt = formatFileSize(r.origSize), compFmt = formatFileSize(r.compSize);
+      const savingClass = r.saving > 50 ? 'text-green-400' : (r.saving > 20 ? 'text-yellow-400' : 'text-orange-400');
+      return `<div class="result-item p-4 rounded-xl bg-custom-surface border border-custom hover:border-[var(--accent)]">
+                <div class="flex flex-wrap justify-between items-start gap-3">
+                  <div class="flex-1"><p class="font-semibold truncate" title="${escapeHtml(r.file.name)}">${escapeHtml(r.file.name)}</p>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mt-2">
+                    <div>📁 ${origFmt}</div><div>📦 ${compFmt}</div><div>📊 <span class="${savingClass}">${r.saving}% saved</span></div>
+                    <div>⚡ ${r.time} ms</div><div>🖼️ ${r.origDim}</div><div>🖼️ ${r.compDim}</div><div>🎨 ${r.format}</div>
+                  </div></div>
+                  <button class="download-single-btn btn-custom rounded-full text-sm px-4 py-1.5" data-idx="${idx}"><i class="fas fa-download"></i> Download</button>
+                </div>
+              </div>`;
+    }).join('');
+    // attach download handlers
+    document.querySelectorAll('.download-single-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(btn.getAttribute('data-idx'));
+        const res = results[idx];
+        if (res && res.blob) {
+          const a = document.createElement('a');
+          const ext = res.format.toLowerCase();
+          a.download = `${res.file.name.split('.')[0]}_compressed.${ext}`;
+          a.href = URL.createObjectURL(res.blob);
+          a.click();
+          URL.revokeObjectURL(a.href);
+        } else alert('No compressed image');
+      });
+    });
+    // ZIP all
+    const zipBtn = document.getElementById('downloadAllZip');
+    zipBtn.onclick = async () => {
+      const zip = new JSZip();
+      for (let res of results) {
+        if (res.blob) {
+          const ext = res.format.toLowerCase();
+          zip.file(`${res.file.name.split('.')[0]}_compressed.${ext}`, res.blob);
+        }
+      }
+      const zipBlob = await zip.generateAsync({type:'blob'});
+      const a = document.createElement('a');
+      a.download = `compressed-${Date.now()}.zip`;
+      a.href = URL.createObjectURL(zipBlob);
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    currentResults = results;
+  }
+  function escapeHtml(s) { return s.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+  // ------------------- Simple Mode -------------------
+  let simpleFiles = [];
+  const simpleUploadBtn = document.getElementById('simpleUploadBtn'), simpleFileInput = document.getElementById('simpleFileInput'), simpleCountSpan = document.getElementById('simpleFileCount');
+  const simpleQuality = document.getElementById('simpleQuality'), simpleQualityVal = document.getElementById('simpleQualityVal'), simpleFormat = document.getElementById('simpleFormat'), simpleProcess = document.getElementById('simpleProcessBtn');
+  const simplePreviewCard = document.getElementById('simplePreviewCard');
+  simpleUploadBtn.addEventListener('click', () => simpleFileInput.click());
+  simpleFileInput.addEventListener('change', (e) => {
+    simpleFiles = Array.from(e.target.files);
+    simpleCountSpan.innerText = simpleFiles.length + ' file(s)';
+    if (simpleFiles.length) {
+      simplePreviewCard.classList.remove('hidden');
+      const opts = { quality: parseInt(simpleQuality.value), format: simpleFormat.value };
+      updateLivePreview(simpleFiles[0], opts, 'simpleOriginalPreview', 'simpleCompressedPreview', 'simplePreviewStats', 'simplePreviewQuality');
+    } else simplePreviewCard.classList.add('hidden');
+  });
+  function refreshSimplePreview() {
+    if (!simpleFiles.length) return;
+    const opts = { quality: parseInt(simpleQuality.value), format: simpleFormat.value };
+    updateLivePreview(simpleFiles[0], opts, 'simpleOriginalPreview', 'simpleCompressedPreview', 'simplePreviewStats', 'simplePreviewQuality');
+  }
+  simpleQuality.addEventListener('input', () => { simpleQualityVal.innerText = simpleQuality.value; refreshSimplePreview(); });
+  simpleFormat.addEventListener('change', refreshSimplePreview);
+  simpleProcess.addEventListener('click', async () => {
+    if (!simpleFiles.length) { alert('Select images'); return; }
+    simpleProcess.disabled = true; simpleProcess.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Compressing...';
+    const options = { quality: parseInt(simpleQuality.value), format: simpleFormat.value };
+    const results = await processFiles(simpleFiles, options, (done,total) => { simpleProcess.innerHTML = `<i class="fas fa-spinner fa-pulse"></i> ${done}/${total}`; });
+    renderResults(results);
+    simpleProcess.disabled = false; simpleProcess.innerHTML = '<i class="fas fa-magic"></i> Compress Images';
+  });
+  // ------------------- Advanced Mode -------------------
+  let advFiles = [];
+  const advUploadBtn = document.getElementById('advUploadBtn'), advFileInput = document.getElementById('advFileInput'), advCountSpan = document.getElementById('advFileCount');
+  const advQuality = document.getElementById('advQuality'), advQualityVal = document.getElementById('advQualityVal'), advFormat = document.getElementById('advFormat'), advWidth = document.getElementById('advWidth'), advHeight = document.getElementById('advHeight'), advAspect = document.getElementById('advAspectLock'), advProcess = document.getElementById('advProcessBtn');
+  const advPreviewCard = document.getElementById('advPreviewCard');
+  advUploadBtn.addEventListener('click', () => advFileInput.click());
+  advFileInput.addEventListener('change', (e) => {
+    advFiles = Array.from(e.target.files);
+    advCountSpan.innerText = advFiles.length + ' file(s)';
+    if (advFiles.length) {
+      advPreviewCard.classList.remove('hidden');
+      refreshAdvPreview();
+    } else advPreviewCard.classList.add('hidden');
+  });
+  function refreshAdvPreview() {
+    if (!advFiles.length) return;
+    const opts = { quality: parseInt(advQuality.value), format: advFormat.value, width: advWidth.value ? parseInt(advWidth.value) : null, height: advHeight.value ? parseInt(advHeight.value) : null, aspectLock: advAspect.checked };
+    updateLivePreview(advFiles[0], opts, 'advOriginalPreview', 'advCompressedPreview', 'advPreviewStats');
+  }
+  advQuality.addEventListener('input', () => { advQualityVal.innerText = advQuality.value; refreshAdvPreview(); });
+  advFormat.addEventListener('change', refreshAdvPreview);
+  advWidth.addEventListener('input', refreshAdvPreview);
+  advHeight.addEventListener('input', refreshAdvPreview);
+  advAspect.addEventListener('change', refreshAdvPreview);
+  advProcess.addEventListener('click', async () => {
+    if (!advFiles.length) { alert('Select images'); return; }
+    advProcess.disabled = true; advProcess.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Processing...';
+    const options = { quality: parseInt(advQuality.value), format: advFormat.value, width: advWidth.value ? parseInt(advWidth.value) : null, height: advHeight.value ? parseInt(advHeight.value) : null, aspectLock: advAspect.checked };
+    const results = await processFiles(advFiles, options, (done,total) => { advProcess.innerHTML = `<i class="fas fa-spinner fa-pulse"></i> ${done}/${total}`; });
+    renderResults(results);
+    advProcess.disabled = false; advProcess.innerHTML = '<i class="fas fa-magic"></i> Compress (Advanced)';
+  });
+  // GSAP
+  gsap.fromTo(".rounded-3xl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: "power3.out" });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Base64 Encoder/Decoder – OmniText Utility | Free, Private & Fast</title>
+  <meta name="description" content="Free, privacy-focused Base64 encoder and decoder. Encode or decode text instantly. Supports Unicode (UTF-8) characters. No data leaves your browser.">
+  <meta name="keywords" content="base64 encoder, base64 decoder, base64 tool, encode base64, decode base64, unicode base64, free base64 tool">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/base64-encoder-decoder">
+  <meta property="og:title" content="Base64 Encoder/Decoder – OmniText Utility">
+  <meta property="og:description" content="Instant, browser-based Base64 encoding and decoding. Supports Unicode. 100% private.">
+  <meta property="og:type" content="website">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  <style>
+    /* Custom color variables (same palette as previous tools) */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    input, select, textarea {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Navbar -->
+    <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+        <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+      <div class="flex items-center gap-2">
+        <i class="fas fa-exchange-alt text-2xl" style="color: var(--accent);"></i>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">base64</span></h1>
+      </div>
+      <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+
+    <!-- Main Tool Card -->
+    <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-2"><i class="fas fa-code mr-2" style="color: var(--accent);"></i>Base64 Encoder/Decoder</h2>
+        <p class="text-custom-secondary">Convert text to Base64 and back — instantly, privately, with full Unicode support.</p>
+      </div>
+
+      <!-- Input Section -->
+      <div class="mb-6">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-2">
+          <label class="font-medium"><i class="fas fa-arrow-right mr-1"></i> Input</label>
+          <div class="flex gap-2">
+            <button id="clearInputBtn" class="btn-custom rounded-full px-3 py-1 text-sm flex items-center gap-1"><i class="fas fa-trash"></i> Clear</button>
+          </div>
+        </div>
+        <textarea id="inputText" rows="4" placeholder="Type or paste text here... (supports emojis and Unicode)" class="w-full p-3 rounded-xl"></textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-4 justify-center mb-8">
+        <button id="encodeBtn" class="btn-custom rounded-full py-2 px-6 font-semibold flex items-center gap-2"><i class="fas fa-lock"></i> Encode → Base64</button>
+        <button id="decodeBtn" class="btn-custom rounded-full py-2 px-6 font-semibold flex items-center gap-2"><i class="fas fa-unlock-alt"></i> Decode ← Base64</button>
+        <button id="swapBtn" class="btn-custom rounded-full py-2 px-6 font-semibold flex items-center gap-2"><i class="fas fa-exchange-alt"></i> Swap <span class="hidden sm:inline">Input/Output</span></button>
+      </div>
+
+      <!-- Output Section -->
+      <div class="mb-4">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-2">
+          <label class="font-medium"><i class="fas fa-arrow-left mr-1"></i> Output</label>
+          <button id="copyOutputBtn" class="btn-custom rounded-full px-3 py-1 text-sm flex items-center gap-1"><i class="fas fa-copy"></i> Copy Output</button>
+        </div>
+        <textarea id="outputText" rows="4" readonly placeholder="Result will appear here..." class="w-full p-3 rounded-xl bg-custom-surface cursor-text"></textarea>
+      </div>
+
+      <!-- Info Box -->
+      <div class="mt-6 p-4 rounded-xl bg-custom-surface border border-custom">
+        <div class="flex items-start gap-3">
+          <i class="fas fa-info-circle text-[var(--accent)] mt-1"></i>
+          <div class="text-sm text-custom-secondary">
+            <p class="font-semibold text-[var(--text-primary)] mb-1">🔒 100% Private & Offline</p>
+            <p>All encoding/decoding happens in your browser. No data is sent to any server. Supports full Unicode (UTF-8), including emojis and special characters.</p>
+            <p class="mt-2 text-xs opacity-75">⚡ Tip: Use the swap button to quickly toggle between encoding and decoding.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-custom-secondary text-sm mt-12 pt-6 border-t border-custom">
+      <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Base64 Encoder/Decoder</a> • Part of free essential toolbox</p>
+    </footer>
+  </div>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Base64 Encoder/Decoder by OmniText Utility",
+    "description": "Instant, browser-based Base64 encoding and decoding with full Unicode support.",
+    "url": "https://omnitextutility.com/tools/base64-encoder-decoder",
+    "applicationCategory": "Utility",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // Dark mode toggle
+      const toggleBtn = document.getElementById('darkModeToggle');
+      const body = document.body;
+      const storedTheme = localStorage.getItem('base64-theme');
+      if (storedTheme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      } else {
+        body.classList.remove('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      }
+      toggleBtn.addEventListener('click', () => {
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          localStorage.setItem('base64-theme', 'dark');
+          toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+        } else {
+          body.classList.add('light-mode');
+          localStorage.setItem('base64-theme', 'light');
+          toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+      });
+
+      // DOM elements
+      const inputTextarea = document.getElementById('inputText');
+      const outputTextarea = document.getElementById('outputText');
+      const encodeBtn = document.getElementById('encodeBtn');
+      const decodeBtn = document.getElementById('decodeBtn');
+      const swapBtn = document.getElementById('swapBtn');
+      const copyOutputBtn = document.getElementById('copyOutputBtn');
+      const clearInputBtn = document.getElementById('clearInputBtn');
+
+      // Helper: Encode with full Unicode support (UTF-8)
+      function encodeBase64(str) {
+        try {
+          // Convert string to UTF-8 bytes, then to binary string
+          const utf8Bytes = new TextEncoder().encode(str);
+          let binaryString = '';
+          for (let i = 0; i < utf8Bytes.length; i++) {
+            binaryString += String.fromCharCode(utf8Bytes[i]);
+          }
+          return btoa(binaryString);
+        } catch (err) {
+          console.error('Encoding error:', err);
+          return 'Error: Invalid input for encoding.';
+        }
+      }
+
+      // Helper: Decode with full Unicode support (UTF-8)
+      function decodeBase64(base64Str) {
+        try {
+          // Clean the string (remove whitespace if any)
+          const cleaned = base64Str.trim();
+          // Decode base64 to binary string
+          const binaryString = atob(cleaned);
+          // Convert binary string to Uint8Array
+          const bytes = new Uint8Array(binaryString.length);
+          for (let i = 0; i < binaryString.length; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+          // Decode UTF-8 bytes to string
+          return new TextDecoder().decode(bytes);
+        } catch (err) {
+          console.error('Decoding error:', err);
+          return 'Error: Invalid Base64 string. Make sure the input is valid Base64.';
+        }
+      }
+
+      // Encode action
+      function handleEncode() {
+        const input = inputTextarea.value;
+        if (!input.trim()) {
+          outputTextarea.value = 'Please enter text to encode.';
+          return;
+        }
+        const encoded = encodeBase64(input);
+        outputTextarea.value = encoded;
+      }
+
+      // Decode action
+      function handleDecode() {
+        const input = inputTextarea.value;
+        if (!input.trim()) {
+          outputTextarea.value = 'Please enter Base64 string to decode.';
+          return;
+        }
+        const decoded = decodeBase64(input);
+        outputTextarea.value = decoded;
+      }
+
+      // Swap input and output
+      function handleSwap() {
+        const temp = inputTextarea.value;
+        inputTextarea.value = outputTextarea.value;
+        outputTextarea.value = temp;
+      }
+
+      // Copy output to clipboard
+      async function handleCopyOutput() {
+        const textToCopy = outputTextarea.value;
+        if (!textToCopy || textToCopy === 'Result will appear here...' || textToCopy.startsWith('Error:')) {
+          alert('No valid output to copy.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          const originalText = copyOutputBtn.innerHTML;
+          copyOutputBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+          setTimeout(() => {
+            copyOutputBtn.innerHTML = originalText;
+          }, 1500);
+        } catch (err) {
+          alert('Failed to copy. Please copy manually.');
+        }
+      }
+
+      // Clear input
+      function handleClearInput() {
+        inputTextarea.value = '';
+        outputTextarea.value = '';
+        inputTextarea.focus();
+      }
+
+      // Attach event listeners
+      encodeBtn.addEventListener('click', handleEncode);
+      decodeBtn.addEventListener('click', handleDecode);
+      swapBtn.addEventListener('click', handleSwap);
+      copyOutputBtn.addEventListener('click', handleCopyOutput);
+      clearInputBtn.addEventListener('click', handleClearInput);
+
+      // GSAP entrance animation
+      gsap.fromTo(".rounded-3xl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" });
+      gsap.fromTo("textarea, button", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, delay: 0.2 });
+      gsap.fromTo(".info-box", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.5, delay: 0.5 });
+    })();
+  </script>
+</body>
+</html>

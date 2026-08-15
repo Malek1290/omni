@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>JSON Pretty Print – OmniText Utility | Format, Validate & Beautify JSON</title>
+  <meta name="description" content="Professional JSON formatter and pretty printer with syntax highlighting, tree view, validation, and minify. 100% local, no data leaves your browser.">
+  <meta name="keywords" content="json pretty print, json formatter, json validator, json beautifier, json tree view, json minify">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/json-pretty-print">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  
+  <!-- Prism.js for syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+  
+  <!-- JSON Repair library -->
+  <script src="https://cdn.jsdelivr.net/npm/jsonrepair@3.1.0/lib/index.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  
+  <style>
+    /* Custom color variables (same palette as all tools) */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    input, select, textarea {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: block;
+    }
+    /* Tree view styling */
+    .tree-view {
+      font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .tree-node {
+      margin-left: 20px;
+    }
+    .tree-node-header {
+      cursor: pointer;
+      user-select: none;
+    }
+    .tree-node-header:hover {
+      background-color: var(--border-light);
+      border-radius: 4px;
+    }
+    .tree-key {
+      color: #e06c75;
+    }
+    .tree-string {
+      color: #98c379;
+    }
+    .tree-number {
+      color: #d19a66;
+    }
+    .tree-boolean {
+      color: #56b6c2;
+    }
+    .tree-null {
+      color: #c678dd;
+    }
+    .tree-bracket {
+      color: var(--text-secondary);
+    }
+    .collapsed > .tree-node {
+      display: none;
+    }
+    .toggle-icon {
+      display: inline-block;
+      width: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Navbar -->
+    <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+        <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+      <div class="flex items-center gap-2">
+        <i class="fas fa-code text-2xl" style="color: var(--accent);"></i>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">json pretty print</span></h1>
+      </div>
+      <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Left Panel: Input -->
+      <div class="rounded-3xl p-5 shadow-xl border border-custom bg-custom-card">
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+          <h2 class="text-xl font-bold"><i class="fas fa-arrow-right mr-2" style="color: var(--accent);"></i>Input JSON</h2>
+          <div class="flex gap-2">
+            <button id="loadExampleBtn" class="btn-custom rounded-full px-3 py-1 text-sm flex items-center gap-1"><i class="fas fa-code"></i> Example</button>
+            <button id="clearInputBtn" class="btn-custom rounded-full px-3 py-1 text-sm flex items-center gap-1"><i class="fas fa-trash"></i> Clear</button>
+          </div>
+        </div>
+        <textarea id="jsonInput" rows="15" class="w-full p-3 font-mono text-sm rounded-xl" placeholder='{"name": "OmniText Utility","type": "JSON Tool","features": ["pretty print","validate","minify","tree view"]}'></textarea>
+        
+        <!-- Options Bar -->
+        <div class="flex flex-wrap gap-4 mt-4">
+          <div>
+            <label>Indentation</label>
+            <select id="indentSize" class="text-sm py-1">
+              <option value="2">2 spaces</option>
+              <option value="4" selected>4 spaces</option>
+              <option value="\t">Tab</option>
+            </select>
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="formatBtn" class="btn-custom rounded-full px-4 py-1.5 text-sm flex items-center gap-1"><i class="fas fa-magic"></i> Format</button>
+            <button id="minifyBtn" class="btn-custom rounded-full px-4 py-1.5 text-sm flex items-center gap-1"><i class="fas fa-compress"></i> Minify</button>
+            <button id="repairBtn" class="btn-custom rounded-full px-4 py-1.5 text-sm flex items-center gap-1"><i class="fas fa-tools"></i> Repair</button>
+          </div>
+        </div>
+        
+        <!-- Stats -->
+        <div id="statsBar" class="mt-4 text-xs text-custom-secondary flex gap-4 flex-wrap"></div>
+      </div>
+
+      <!-- Right Panel: Output -->
+      <div class="rounded-3xl p-5 shadow-xl border border-custom bg-custom-card">
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+          <h2 class="text-xl font-bold"><i class="fas fa-eye mr-2" style="color: var(--accent);"></i>Formatted JSON</h2>
+          <div class="flex gap-2">
+            <button id="copyOutputBtn" class="btn-custom rounded-full px-3 py-1 text-sm flex items-center gap-1"><i class="fas fa-copy"></i> Copy</button>
+            <button id="downloadBtn" class="btn-custom rounded-full px-3 py-1 text-sm flex items-center gap-1"><i class="fas fa-download"></i> Download</button>
+          </div>
+        </div>
+        
+        <!-- Tab buttons -->
+        <div class="flex gap-2 mb-3 border-b border-custom pb-2">
+          <button id="tabFormatted" class="tab-btn active text-sm font-medium px-3 py-1 rounded-full" style="background: var(--accent); color: white;">Formatted View</button>
+          <button id="tabTree" class="tab-btn text-sm font-medium px-3 py-1 rounded-full btn-custom">Tree View</button>
+        </div>
+        
+        <!-- Formatted View -->
+        <div id="formattedView">
+          <pre id="jsonOutput" class="p-3 rounded-xl overflow-auto max-h-[500px] font-mono text-sm" style="background: var(--bg-surface); white-space: pre-wrap; word-wrap: break-word;"></pre>
+        </div>
+        
+        <!-- Tree View -->
+        <div id="treeView" class="tree-view p-3 rounded-xl overflow-auto max-h-[500px]" style="background: var(--bg-surface); display: none;">
+          <div id="treeContainer"></div>
+        </div>
+        
+        <!-- Validation Status -->
+        <div id="validationStatus" class="mt-3 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="mt-8 p-4 rounded-xl bg-custom-surface border border-custom">
+      <div class="flex items-start gap-3">
+        <i class="fas fa-shield-alt text-[var(--accent)] mt-1"></i>
+        <div class="text-sm text-custom-secondary">
+          <p class="font-semibold text-[var(--text-primary)] mb-1">🔒 100% Private & Offline</p>
+          <p>All JSON processing happens in your browser. No data is sent to any server. Supports JSON repair, syntax highlighting, tree view, and more.</p>
+          <p class="mt-2 text-xs opacity-75">⚡ Tip: Use "Repair" to fix common JSON errors like missing quotes or trailing commas.</p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-custom-secondary text-sm mt-8 pt-6 border-t border-custom">
+      <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">JSON Pretty Print</a> • Format, validate, beautify, minify</p>
+    </footer>
+  </div>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "JSON Pretty Print by OmniText Utility",
+    "description": "Format, validate, beautify, and minify JSON with syntax highlighting and tree view. 100% local and private.",
+    "url": "https://omnitextutility.com/tools/json-pretty-print",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // --- Dark Mode Toggle ---
+      const toggleBtn = document.getElementById('darkModeToggle');
+      const body = document.body;
+      const storedTheme = localStorage.getItem('json-theme');
+      if (storedTheme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      } else {
+        body.classList.remove('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      }
+      toggleBtn.addEventListener('click', () => {
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          localStorage.setItem('json-theme', 'dark');
+          toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+        } else {
+          body.classList.add('light-mode');
+          localStorage.setItem('json-theme', 'light');
+          toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+        // Rerender tree view to match new colors
+        if (currentActiveTab === 'tree' && currentTreeData) {
+          renderTreeView(currentTreeData);
+        }
+      });
+
+      // DOM elements
+      const jsonInput = document.getElementById('jsonInput');
+      const jsonOutput = document.getElementById('jsonOutput');
+      const treeContainer = document.getElementById('treeContainer');
+      const formattedView = document.getElementById('formattedView');
+      const treeViewDiv = document.getElementById('treeView');
+      const formatBtn = document.getElementById('formatBtn');
+      const minifyBtn = document.getElementById('minifyBtn');
+      const repairBtn = document.getElementById('repairBtn');
+      const copyOutputBtn = document.getElementById('copyOutputBtn');
+      const clearInputBtn = document.getElementById('clearInputBtn');
+      const loadExampleBtn = document.getElementById('loadExampleBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const indentSizeSelect = document.getElementById('indentSize');
+      const validationStatus = document.getElementById('validationStatus');
+      const statsBar = document.getElementById('statsBar');
+      const tabFormatted = document.getElementById('tabFormatted');
+      const tabTree = document.getElementById('tabTree');
+      
+      let currentActiveTab = 'formatted';
+      let currentTreeData = null;
+      
+      // Example JSON
+      const exampleJSON = {
+        "name": "OmniText Utility",
+        "version": "1.0.0",
+        "description": "Complete utilities suite",
+        "tools": [
+          { "name": "Word Counter", "status": "active" },
+          { "name": "Case Converter", "status": "active" },
+          { "name": "Password Generator", "status": "active" },
+          { "name": "QR Code Generator", "status": "active" },
+          { "name": "Base64 Encoder", "status": "active" },
+          { "name": "URL Shortener", "status": "active" },
+          { "name": "JSON Pretty Print", "status": "active" }
+        ],
+        "features": {
+          "privacy": "100% local",
+          "darkMode": "supported",
+          "free": true
+        }
+      };
+      
+      // Helper: Validate and format JSON
+      function formatJSON(repair = false) {
+        let input = jsonInput.value.trim();
+        if (!input) {
+          jsonOutput.textContent = '';
+          validationStatus.innerHTML = '<span class="text-yellow-500"><i class="fas fa-exclamation-triangle"></i> No input provided.</span>';
+          statsBar.innerHTML = '';
+          return null;
+        }
+        
+        let parsed;
+        let error = null;
+        
+        try {
+          parsed = JSON.parse(input);
+          error = null;
+        } catch (e) {
+          if (repair && typeof jsonrepair !== 'undefined') {
+            try {
+              const repaired = jsonrepair.jsonrepair(input);
+              parsed = JSON.parse(repaired);
+              jsonInput.value = repaired;
+              error = null;
+            } catch (repairErr) {
+              error = repairErr.message;
+            }
+          } else {
+            error = e.message;
+          }
+        }
+        
+        if (error) {
+          jsonOutput.textContent = '';
+          validationStatus.innerHTML = `<span class="text-red-500"><i class="fas fa-times-circle"></i> Invalid JSON: ${error}</span>`;
+          statsBar.innerHTML = '';
+          return null;
+        }
+        
+        // Calculate stats
+        const jsonStr = JSON.stringify(parsed);
+        const sizeKB = (new Blob([jsonStr]).size / 1024).toFixed(2);
+        const keyCount = countKeys(parsed);
+        const depth = getDepth(parsed);
+        
+        statsBar.innerHTML = `
+          <span><i class="fas fa-database"></i> Size: ${sizeKB} KB</span>
+          <span><i class="fas fa-key"></i> Keys: ${keyCount}</span>
+          <span><i class="fas fa-layer-group"></i> Depth: ${depth}</span>
+        `;
+        validationStatus.innerHTML = '<span class="text-green-500"><i class="fas fa-check-circle"></i> Valid JSON</span>';
+        
+        return parsed;
+      }
+      
+      function countKeys(obj, count = 0) {
+        if (typeof obj !== 'object' || obj === null) return count;
+        count += Object.keys(obj).length;
+        for (let key in obj) {
+          if (typeof obj[key] === 'object' && obj[key] !== null) {
+            count = countKeys(obj[key], count);
+          }
+        }
+        return count;
+      }
+      
+      function getDepth(obj, depth = 0) {
+        if (typeof obj !== 'object' || obj === null) return depth;
+        let maxDepth = depth;
+        for (let key in obj) {
+          const childDepth = getDepth(obj[key], depth + 1);
+          if (childDepth > maxDepth) maxDepth = childDepth;
+        }
+        return maxDepth;
+      }
+      
+      function getIndentString() {
+        const val = indentSizeSelect.value;
+        if (val === '\t') return '\t';
+        return ' '.repeat(parseInt(val));
+      }
+      
+      function updateDisplay(parsed) {
+        if (!parsed) return;
+        
+        // Update formatted view
+        const indent = getIndentString();
+        const formatted = JSON.stringify(parsed, null, indent);
+        jsonOutput.textContent = formatted;
+        
+        // Update tree view
+        currentTreeData = parsed;
+        if (currentActiveTab === 'tree') {
+          renderTreeView(parsed);
+        }
+        
+        // Apply syntax highlighting
+        Prism.highlightElement(jsonOutput);
+      }
+      
+      function renderTreeView(data, container = treeContainer, name = 'root') {
+        container.innerHTML = '';
+        buildTree(data, container);
+      }
+      
+      function buildTree(data, parentElement, key = null) {
+        const isObject = typeof data === 'object' && data !== null && !Array.isArray(data);
+        const isArray = Array.isArray(data);
+        
+        if (isObject) {
+          const keys = Object.keys(data);
+          for (let k of keys) {
+            const value = data[k];
+            const isExpandable = typeof value === 'object' && value !== null;
+            
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = 'tree-node';
+            nodeDiv.style.marginLeft = '20px';
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'tree-node-header';
+            
+            const toggleSpan = document.createElement('span');
+            toggleSpan.className = 'toggle-icon';
+            if (isExpandable) {
+              toggleSpan.innerHTML = '▼';
+              toggleSpan.style.cursor = 'pointer';
+            } else {
+              toggleSpan.innerHTML = '•';
+            }
+            
+            const keySpan = document.createElement('span');
+            keySpan.className = 'tree-key';
+            keySpan.textContent = `"${k}"`;
+            
+            const colonSpan = document.createElement('span');
+            colonSpan.className = 'tree-bracket';
+            colonSpan.textContent = ': ';
+            
+            const valueSpan = document.createElement('span');
+            valueSpan.className = getValueClass(value);
+            valueSpan.textContent = formatValue(value);
+            
+            headerDiv.appendChild(toggleSpan);
+            headerDiv.appendChild(keySpan);
+            headerDiv.appendChild(colonSpan);
+            headerDiv.appendChild(valueSpan);
+            
+            nodeDiv.appendChild(headerDiv);
+            
+            if (isExpandable) {
+              const childrenDiv = document.createElement('div');
+              childrenDiv.className = 'tree-node-children';
+              buildTree(value, childrenDiv, k);
+              nodeDiv.appendChild(childrenDiv);
+              
+              toggleSpan.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (childrenDiv.style.display === 'none') {
+                  childrenDiv.style.display = 'block';
+                  toggleSpan.innerHTML = '▼';
+                } else {
+                  childrenDiv.style.display = 'none';
+                  toggleSpan.innerHTML = '▶';
+                }
+              });
+            }
+            
+            parentElement.appendChild(nodeDiv);
+          }
+        } else if (isArray) {
+          for (let i = 0; i < data.length; i++) {
+            const value = data[i];
+            const isExpandable = typeof value === 'object' && value !== null;
+            
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = 'tree-node';
+            nodeDiv.style.marginLeft = '20px';
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'tree-node-header';
+            
+            const toggleSpan = document.createElement('span');
+            toggleSpan.className = 'toggle-icon';
+            if (isExpandable) {
+              toggleSpan.innerHTML = '▼';
+              toggleSpan.style.cursor = 'pointer';
+            } else {
+              toggleSpan.innerHTML = '•';
+            }
+            
+            const indexSpan = document.createElement('span');
+            indexSpan.className = 'tree-key';
+            indexSpan.textContent = `[${i}]`;
+            
+            const colonSpan = document.createElement('span');
+            colonSpan.className = 'tree-bracket';
+            colonSpan.textContent = ': ';
+            
+            const valueSpan = document.createElement('span');
+            valueSpan.className = getValueClass(value);
+            valueSpan.textContent = formatValue(value);
+            
+            headerDiv.appendChild(toggleSpan);
+            headerDiv.appendChild(indexSpan);
+            headerDiv.appendChild(colonSpan);
+            headerDiv.appendChild(valueSpan);
+            
+            nodeDiv.appendChild(headerDiv);
+            
+            if (isExpandable) {
+              const childrenDiv = document.createElement('div');
+              childrenDiv.className = 'tree-node-children';
+              buildTree(value, childrenDiv, `[${i}]`);
+              nodeDiv.appendChild(childrenDiv);
+              
+              toggleSpan.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (childrenDiv.style.display === 'none') {
+                  childrenDiv.style.display = 'block';
+                  toggleSpan.innerHTML = '▼';
+                } else {
+                  childrenDiv.style.display = 'none';
+                  toggleSpan.innerHTML = '▶';
+                }
+              });
+            }
+            
+            parentElement.appendChild(nodeDiv);
+          }
+        } else {
+          // Primitive value
+          const valueSpan = document.createElement('span');
+          valueSpan.className = getValueClass(data);
+          valueSpan.textContent = formatValue(data);
+          parentElement.appendChild(valueSpan);
+        }
+      }
+      
+      function getValueClass(value) {
+        if (typeof value === 'string') return 'tree-string';
+        if (typeof value === 'number') return 'tree-number';
+        if (typeof value === 'boolean') return 'tree-boolean';
+        if (value === null) return 'tree-null';
+        return '';
+      }
+      
+      function formatValue(value) {
+        if (typeof value === 'string') return `"${value}"`;
+        if (value === null) return 'null';
+        return String(value);
+      }
+      
+      // Actions
+      function handleFormat() {
+        const parsed = formatJSON(false);
+        if (parsed) updateDisplay(parsed);
+      }
+      
+      function handleMinify() {
+        const parsed = formatJSON(false);
+        if (parsed) {
+          const minified = JSON.stringify(parsed);
+          jsonOutput.textContent = minified;
+          if (currentActiveTab === 'tree') renderTreeView(parsed);
+        }
+      }
+      
+      function handleRepair() {
+        const parsed = formatJSON(true);
+        if (parsed) updateDisplay(parsed);
+      }
+      
+      async function handleCopyOutput() {
+        const text = jsonOutput.textContent;
+        if (text) {
+          await navigator.clipboard.writeText(text);
+          const original = copyOutputBtn.innerHTML;
+          copyOutputBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+          setTimeout(() => { copyOutputBtn.innerHTML = original; }, 1500);
+        } else {
+          alert('No output to copy');
+        }
+      }
+      
+      function handleClear() {
+        jsonInput.value = '';
+        jsonOutput.textContent = '';
+        treeContainer.innerHTML = '<div class="text-center text-custom-secondary py-8">No data to display</div>';
+        validationStatus.innerHTML = '';
+        statsBar.innerHTML = '';
+      }
+      
+      function handleLoadExample() {
+        jsonInput.value = JSON.stringify(exampleJSON, null, 2);
+        handleFormat();
+      }
+      
+      function handleDownload() {
+        const text = jsonOutput.textContent;
+        if (text) {
+          const blob = new Blob([text], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `formatted-${Date.now()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        } else {
+          alert('No output to download');
+        }
+      }
+      
+      function switchTab(tab) {
+        currentActiveTab = tab;
+        if (tab === 'formatted') {
+          formattedView.style.display = 'block';
+          treeViewDiv.style.display = 'none';
+          tabFormatted.style.background = 'var(--accent)';
+          tabFormatted.style.color = 'white';
+          tabTree.style.background = 'transparent';
+          tabTree.style.color = 'var(--text-primary)';
+          tabTree.classList.add('btn-custom');
+        } else {
+          formattedView.style.display = 'none';
+          treeViewDiv.style.display = 'block';
+          tabTree.style.background = 'var(--accent)';
+          tabTree.style.color = 'white';
+          tabFormatted.style.background = 'transparent';
+          tabFormatted.style.color = 'var(--text-primary)';
+          tabFormatted.classList.add('btn-custom');
+          if (currentTreeData) {
+            renderTreeView(currentTreeData);
+          } else {
+            const parsed = formatJSON(false);
+            if (parsed) {
+              currentTreeData = parsed;
+              renderTreeView(parsed);
+            }
+          }
+        }
+      }
+      
+      // Event listeners
+      formatBtn.addEventListener('click', handleFormat);
+      minifyBtn.addEventListener('click', handleMinify);
+      repairBtn.addEventListener('click', handleRepair);
+      copyOutputBtn.addEventListener('click', handleCopyOutput);
+      clearInputBtn.addEventListener('click', handleClear);
+      loadExampleBtn.addEventListener('click', handleLoadExample);
+      downloadBtn.addEventListener('click', handleDownload);
+      tabFormatted.addEventListener('click', () => switchTab('formatted'));
+      tabTree.addEventListener('click', () => switchTab('tree'));
+      
+      // Auto-format on input (debounced)
+      let debounceTimer;
+      jsonInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          if (jsonInput.value.trim()) {
+            const parsed = formatJSON(false);
+            if (parsed) updateDisplay(parsed);
+          } else {
+            jsonOutput.textContent = '';
+            treeContainer.innerHTML = '<div class="text-center text-custom-secondary py-8">No data to display</div>';
+            validationStatus.innerHTML = '';
+            statsBar.innerHTML = '';
+          }
+        }, 500);
+      });
+      
+      // Initial load
+      handleLoadExample();
+      
+      // GSAP entrance animation
+      gsap.fromTo(".lg\\:grid-cols-2 > div", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: "power3.out" });
+    })();
+  </script>
+</body>
+</html>

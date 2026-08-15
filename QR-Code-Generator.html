@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>QR Code Generator – OmniText Utility | Custom Colors</title>
+  <meta name="description" content="Professional QR code generator with custom colors and 7 data types. Free, private, instant preview. No sign-up, no tracking.">
+  <meta name="keywords" content="qr code generator, custom color qr, wifi qr, whatsapp qr, vcard qr, free qr maker">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/qr-generator">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP + QRCode library -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- QRCode library (node-qrcode) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  <style>
+    /* Custom color variables (same palette) */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    input, select, textarea {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .preview-container canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Navbar -->
+    <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+        <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+      <div class="flex items-center gap-2">
+        <i class="fas fa-qrcode text-2xl" style="color: var(--accent);"></i>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">qr generator</span></h1>
+      </div>
+      <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+
+    <!-- Grid: Controls + Preview -->
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- Left controls -->
+      <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+        <h2 class="text-2xl font-bold mb-4"><i class="fas fa-sliders-h mr-2" style="color: var(--accent);"></i>Customize QR</h2>
+        
+        <!-- Content type selector -->
+        <div class="mb-4">
+          <label>Content Type</label>
+          <select id="contentType" class="w-full">
+            <option value="url">🔗 URL / Website</option>
+            <option value="text">📝 Plain Text</option>
+            <option value="phone">📞 Phone Number</option>
+            <option value="email">✉️ Email Address</option>
+            <option value="whatsapp">💬 WhatsApp Message</option>
+            <option value="wifi">📶 Wi-Fi Login</option>
+            <option value="geo">📍 Geo Location</option>
+          </select>
+        </div>
+
+        <!-- Dynamic fields container -->
+        <div id="dynamicFields" class="space-y-4 mb-6"></div>
+
+        <!-- Color pickers -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div>
+            <label>QR Foreground Color</label>
+            <div class="flex gap-2 items-center">
+              <input type="color" id="fgColor" value="#000000" class="w-10 h-10 rounded border border-custom cursor-pointer">
+              <span id="fgColorHex" class="text-sm">#000000</span>
+            </div>
+          </div>
+          <div>
+            <label>QR Background Color</label>
+            <div class="flex gap-2 items-center">
+              <input type="color" id="bgColor" value="#FFFFFF" class="w-10 h-10 rounded border border-custom cursor-pointer">
+              <span id="bgColorHex" class="text-sm">#FFFFFF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download button -->
+        <button id="downloadBtn" class="w-full btn-custom rounded-full py-3 font-semibold flex items-center justify-center gap-2 mt-2">
+          <i class="fas fa-download"></i> Download QR as PNG
+        </button>
+        <p class="text-center text-xs text-custom-secondary mt-3">🔒 100% local — no data uploaded or stored</p>
+      </div>
+
+      <!-- Right preview -->
+      <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card flex flex-col items-center">
+        <h2 class="text-2xl font-bold mb-4"><i class="fas fa-eye mr-2" style="color: var(--accent);"></i>Preview</h2>
+        <div class="preview-container flex justify-center items-center min-h-[280px]">
+          <canvas id="qrCanvas" width="280" height="280" style="width: 280px; height: 280px; display: block;"></canvas>
+        </div>
+        <p class="text-sm text-custom-secondary mt-4 text-center">Live preview — changes automatically</p>
+      </div>
+    </div>
+
+    <footer class="text-center text-custom-secondary text-sm mt-12 pt-6 border-t border-custom">
+      <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Advanced QR Generator</a> • Custom colors, multiple data types</p>
+    </footer>
+  </div>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QR Code Generator by OmniText Utility",
+    "description": "Generate QR codes with custom colors and 7 data types. Free and private.",
+    "url": "https://omnitextutility.com/tools/qr-generator",
+    "applicationCategory": "Utility",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // Dark mode
+      const toggleBtn = document.getElementById('darkModeToggle');
+      const body = document.body;
+      const storedTheme = localStorage.getItem('qr-theme');
+      if (storedTheme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      } else {
+        body.classList.remove('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      }
+      toggleBtn.addEventListener('click', () => {
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          localStorage.setItem('qr-theme', 'dark');
+          toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+        } else {
+          body.classList.add('light-mode');
+          localStorage.setItem('qr-theme', 'light');
+          toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+        regenerateQR();
+      });
+
+      // DOM elements
+      const contentTypeSelect = document.getElementById('contentType');
+      const dynamicFieldsDiv = document.getElementById('dynamicFields');
+      const fgColorPicker = document.getElementById('fgColor');
+      const bgColorPicker = document.getElementById('bgColor');
+      const fgColorHex = document.getElementById('fgColorHex');
+      const bgColorHex = document.getElementById('bgColorHex');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const canvas = document.getElementById('qrCanvas');
+      let ctx = canvas.getContext('2d');
+
+      // Update hex displays
+      fgColorPicker.addEventListener('input', () => { fgColorHex.innerText = fgColorPicker.value; regenerateQR(); });
+      bgColorPicker.addEventListener('input', () => { bgColorHex.innerText = bgColorPicker.value; regenerateQR(); });
+      contentTypeSelect.addEventListener('change', () => { updateDynamicFields(); regenerateQR(); });
+
+      // Dynamic fields logic based on content type
+      function updateDynamicFields() {
+        const type = contentTypeSelect.value;
+        let html = '';
+        switch(type) {
+          case 'url':
+            html = `<label>URL</label><input type="url" id="urlInput" class="w-full" placeholder="https://example.com" value="https://omnitextutility.com">`;
+            break;
+          case 'text':
+            html = `<label>Text</label><textarea id="textInput" rows="3" class="w-full" placeholder="Enter any text...">Hello from OmniText!</textarea>`;
+            break;
+          case 'phone':
+            html = `<label>Phone Number (international format)</label><input type="tel" id="phoneInput" class="w-full" placeholder="+1234567890" value="+1234567890">`;
+            break;
+          case 'email':
+            html = `<label>Email Address</label><input type="email" id="emailInput" class="w-full" placeholder="hello@example.com" value="contact@omnitextutility.com">`;
+            break;
+          case 'whatsapp':
+            html = `<label>Phone Number (with country code)</label><input type="tel" id="waPhone" class="w-full mb-2" placeholder="+1234567890" value="+1234567890">
+                    <label>Message (optional)</label><input type="text" id="waMsg" class="w-full" placeholder="Hello!">`;
+            break;
+          case 'wifi':
+            html = `<label>SSID (Wi-Fi Name)</label><input type="text" id="wifiSsid" class="w-full mb-2" placeholder="MyWiFi" value="CoffeeShop">
+                    <label>Password</label><input type="text" id="wifiPass" class="w-full mb-2" placeholder="password123" value="securepass">
+                    <label>Encryption</label><select id="wifiEnc" class="w-full"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">None</option></select>`;
+            break;
+          case 'geo':
+            html = `<label>Latitude</label><input type="text" id="geoLat" class="w-full mb-2" placeholder="40.7128" value="40.7128">
+                    <label>Longitude</label><input type="text" id="geoLon" class="w-full mb-2" placeholder="-74.0060" value="-74.0060">`;
+            break;
+        }
+        dynamicFieldsDiv.innerHTML = html;
+        // Attach event listeners to new inputs for regeneration
+        const inputs = dynamicFieldsDiv.querySelectorAll('input, textarea, select');
+        inputs.forEach(el => el.addEventListener('input', () => regenerateQR()));
+        inputs.forEach(el => el.addEventListener('change', () => regenerateQR()));
+      }
+
+      // Get formatted content string based on selected type
+      function getContentString() {
+        const type = contentTypeSelect.value;
+        switch(type) {
+          case 'url': {
+            let val = document.getElementById('urlInput')?.value.trim();
+            return val || '';
+          }
+          case 'text': {
+            let val = document.getElementById('textInput')?.value.trim();
+            return val || '';
+          }
+          case 'phone': {
+            let val = document.getElementById('phoneInput')?.value.trim();
+            return val ? `tel:${val}` : '';
+          }
+          case 'email': {
+            let val = document.getElementById('emailInput')?.value.trim();
+            return val ? `mailto:${val}` : '';
+          }
+          case 'whatsapp': {
+            let phone = document.getElementById('waPhone')?.value.trim();
+            let msg = document.getElementById('waMsg')?.value.trim();
+            if (!phone) return '';
+            let cleanPhone = phone.replace(/[^0-9+]/g, '');
+            let url = `https://wa.me/${cleanPhone}`;
+            if (msg) url += `?text=${encodeURIComponent(msg)}`;
+            return url;
+          }
+          case 'wifi': {
+            let ssid = document.getElementById('wifiSsid')?.value.trim();
+            let pass = document.getElementById('wifiPass')?.value.trim();
+            let enc = document.getElementById('wifiEnc')?.value;
+            if (!ssid) return '';
+            return `WIFI:T:${enc};S:${ssid};P:${pass || ''};;`;
+          }
+          case 'geo': {
+            let lat = document.getElementById('geoLat')?.value.trim();
+            let lon = document.getElementById('geoLon')?.value.trim();
+            if (!lat || !lon) return '';
+            return `geo:${lat},${lon}`;
+          }
+          default: return '';
+        }
+      }
+
+      // Regenerate QR using QRCode library (no logo overlay)
+      async function regenerateQR() {
+        const content = getContentString();
+        if (!content) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = bgColorPicker.value;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = fgColorPicker.value;
+          ctx.font = "14px Inter";
+          ctx.fillText("Enter valid data", canvas.width/2-80, canvas.height/2);
+          return;
+        }
+
+        const fgColor = fgColorPicker.value;
+        const bgColor = bgColorPicker.value;
+        const options = {
+          errorCorrectionLevel: 'H',
+          margin: 2,
+          color: {
+            dark: fgColor,
+            light: bgColor
+          },
+          width: canvas.width
+        };
+
+        try {
+          await QRCode.toCanvas(canvas, content, options);
+        } catch (err) {
+          console.error("QR generation error:", err);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#ff0000";
+          ctx.font = "12px Inter";
+          ctx.fillText("Error generating QR", canvas.width/2-70, canvas.height/2);
+        }
+      }
+
+      // Download canvas as PNG
+      downloadBtn.addEventListener('click', () => {
+        try {
+          const link = document.createElement('a');
+          link.download = `omnitext-qr-${Date.now()}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        } catch(e) {
+          alert("Unable to download. Generate QR first.");
+        }
+      });
+
+      // Debounced regeneration for input events
+      let debounceTimer;
+      function debouncedRegenerate() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => regenerateQR(), 100);
+      }
+
+      fgColorPicker.addEventListener('input', debouncedRegenerate);
+      bgColorPicker.addEventListener('input', debouncedRegenerate);
+      
+      // Initial setup
+      updateDynamicFields();
+      regenerateQR();
+
+      // GSAP entrance animation
+      gsap.fromTo(".grid > div", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: "power3.out" });
+    })();
+  </script>
+</body>
+</html>

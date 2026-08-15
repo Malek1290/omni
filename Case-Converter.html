@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Case Converter – OmniText Utility | Transform Text Case Online</title>
+  <meta name="description" content="Free online case converter: UPPERCASE, lowercase, Title Case, Sentence case, tOGGLE cASE. Instant, private, no sign-up.">
+  <meta name="keywords" content="case converter, uppercase, lowercase, title case, sentence case, toggle case, text transformer">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/case-converter">
+  <meta property="og:title" content="Case Converter – OmniText Utility">
+  <meta property="og:description" content="Convert text case in one click. Clean, fast, privacy-first.">
+  <meta property="og:type" content="website">
+  
+  <!-- Tailwind CSS CDN (v3 stable, but includes all utilities) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom override to match exact colors and dark mode support -->
+  <!-- Google Fonts + Font Awesome + GSAP -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  <style>
+    /* Custom CSS variables for the exact color palette */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    /* Override Tailwind's default background/text where needed */
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .text-custom-primary { color: var(--text-primary); }
+    .text-custom-secondary { color: var(--text-secondary); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    textarea, select, input {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 1rem;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    /* remove Tailwind default focus ring */
+    *:focus {
+      outline: none;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Navbar -->
+    <div class="flex flex-wrap justify-between items-center pb-6 mb-8 border-b border-custom">
+        <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+      <div class="flex items-center gap-2">
+        <i class="fas fa-cogs text-2xl" style="color: var(--accent);"></i>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">case converter</span></h1>
+      </div>
+      <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+
+    <!-- Main Tool Card -->
+    <div class="rounded-3xl p-6 sm:p-8 shadow-xl border border-custom bg-custom-card">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-2"><i class="fas fa-text-height mr-2" style="color: var(--accent);"></i>Case Converter</h2>
+        <p class="text-custom-secondary">Transform text between different cases instantly — no server, 100% private.</p>
+      </div>
+
+      <!-- Text input area -->
+      <div class="mb-6">
+        <textarea id="inputText" rows="6" placeholder="Type or paste your text here..." class="w-full p-4 rounded-2xl resize-y text-base"></textarea>
+      </div>
+
+      <!-- Conversion Buttons Grid (Tailwind grid) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-8">
+        <button data-case="upper" class="btn-custom rounded-full py-2 px-3 font-medium flex items-center justify-center gap-2"><i class="fas fa-arrow-up"></i> UPPERCASE</button>
+        <button data-case="lower" class="btn-custom rounded-full py-2 px-3 font-medium flex items-center justify-center gap-2"><i class="fas fa-arrow-down"></i> lowercase</button>
+        <button data-case="title" class="btn-custom rounded-full py-2 px-3 font-medium flex items-center justify-center gap-2"><i class="fas fa-heading"></i> Title Case</button>
+        <button data-case="sentence" class="btn-custom rounded-full py-2 px-3 font-medium flex items-center justify-center gap-2"><i class="fas fa-paragraph"></i> Sentence case</button>
+        <button data-case="toggle" class="btn-custom rounded-full py-2 px-3 font-medium flex items-center justify-center gap-2"><i class="fas fa-exchange-alt"></i> tOGGLE case</button>
+      </div>
+
+      <!-- Result area and extra actions -->
+      <div class="mb-4">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-2">
+          <label class="font-medium text-custom-secondary"><i class="far fa-copy"></i> Converted text:</label>
+          <div class="flex gap-3">
+            <button id="copyBtn" class="btn-custom rounded-full px-4 py-1.5 text-sm flex items-center gap-1"><i class="fas fa-copy"></i> Copy</button>
+            <button id="clearBtn" class="btn-custom rounded-full px-4 py-1.5 text-sm flex items-center gap-1"><i class="fas fa-trash"></i> Clear</button>
+          </div>
+        </div>
+        <div id="outputArea" class="w-full p-4 rounded-2xl bg-custom-surface border border-custom min-h-[120px] text-custom-primary whitespace-pre-wrap break-words">Converted text will appear here</div>
+      </div>
+
+      <div class="text-center text-sm text-custom-secondary mt-6 pt-4 border-t border-custom">
+        <i class="fas fa-lock"></i> Your text never leaves your browser — all conversions are local.
+      </div>
+    </div>
+
+    <footer class="text-center text-custom-secondary text-sm mt-12 pt-6 border-t border-custom">
+      <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Case Converter</a> • Part of free essential toolbox</p>
+    </footer>
+  </div>
+
+  <!-- JSON-LD Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Case Converter by OmniText Utility",
+    "description": "Convert text case: uppercase, lowercase, title case, sentence case, toggle case.",
+    "url": "https://omnitextutility.com/tools/case-converter",
+    "applicationCategory": "Utility",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // Dark mode toggle
+      const toggleBtn = document.getElementById('darkModeToggle');
+      const body = document.body;
+      const stored = localStorage.getItem('cc-theme');
+      if (stored === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      } else {
+        body.classList.remove('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      }
+      toggleBtn.addEventListener('click', () => {
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          localStorage.setItem('cc-theme', 'dark');
+          toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+        } else {
+          body.classList.add('light-mode');
+          localStorage.setItem('cc-theme', 'light');
+          toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+      });
+
+      // DOM elements
+      const inputTextarea = document.getElementById('inputText');
+      const outputDiv = document.getElementById('outputArea');
+      const copyBtn = document.getElementById('copyBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const caseButtons = document.querySelectorAll('[data-case]');
+
+      // Helper functions for case conversion
+      function toUpperCase(str) { return str.toUpperCase(); }
+      function toLowerCase(str) { return str.toLowerCase(); }
+      function toTitleCase(str) {
+        return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+      }
+      function toSentenceCase(str) {
+        // Split into sentences, capitalise first letter of each sentence.
+        return str.replace(/(^\s*\w|[.!?]\s*\w)/g, (c) => c.toUpperCase());
+      }
+      function toToggleCase(str) {
+        // Swap case of each character
+        return str.split('').map(ch => ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase()).join('');
+      }
+
+      function convertAndDisplay(conversionType) {
+        let original = inputTextarea.value;
+        if (original.trim() === "") {
+          outputDiv.innerText = "(No text to convert)";
+          return;
+        }
+        let result = "";
+        switch (conversionType) {
+          case 'upper': result = toUpperCase(original); break;
+          case 'lower': result = toLowerCase(original); break;
+          case 'title': result = toTitleCase(original); break;
+          case 'sentence': result = toSentenceCase(original); break;
+          case 'toggle': result = toToggleCase(original); break;
+          default: result = original;
+        }
+        outputDiv.innerText = result;
+      }
+
+      // Attach event listeners to buttons
+      caseButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const caseType = btn.getAttribute('data-case');
+          convertAndDisplay(caseType);
+          // Micro GSAP pop animation on output
+          gsap.fromTo(outputDiv, { scale: 0.98 }, { scale: 1, duration: 0.2, ease: "back.out(1)" });
+        });
+      });
+
+      // Copy output text
+      copyBtn.addEventListener('click', () => {
+        const textToCopy = outputDiv.innerText;
+        if (textToCopy && textToCopy !== "(No text to convert)") {
+          navigator.clipboard.writeText(textToCopy).then(() => {
+            const originalHtml = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => { copyBtn.innerHTML = originalHtml; }, 1500);
+          }).catch(() => alert('Manual copy: select text and copy.'));
+        } else {
+          alert('Nothing to copy');
+        }
+      });
+
+      // Clear both input and output
+      clearBtn.addEventListener('click', () => {
+        inputTextarea.value = '';
+        outputDiv.innerText = 'Converted text will appear here';
+        inputTextarea.focus();
+      });
+
+      // Optional: if user types directly and wants to show default? We don't auto convert; but we can show current output when input changes? Not needed per typical UX.
+      
+      // GSAP entrance animations
+      gsap.fromTo(".rounded-3xl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" });
+      gsap.fromTo("button[data-case]", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.4, stagger: 0.05, delay: 0.2 });
+      gsap.fromTo("#copyBtn, #clearBtn", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, delay: 0.5 });
+    })();
+  </script>
+</body>
+</html>

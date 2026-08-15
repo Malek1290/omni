@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>URL Shortener – OmniText Utility | Free, Private Link Shortener</title>
+  <meta name="description" content="Free, privacy-first URL shortener. Shorten long links instantly, create custom aliases, manage your links. No sign-up, no tracking, 100% local.">
+  <meta name="keywords" content="url shortener, link shortener, free url shortener, custom short links, privacy first, no signup">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/url-shortener">
+  <meta property="og:title" content="URL Shortener – OmniText Utility">
+  <meta property="og:description" content="Shorten URLs instantly with custom aliases. 100% private, no tracking, no sign-up.">
+  <meta property="og:type" content="website">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  
+  <style>
+    /* Custom color variables (same palette as all tools) */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    input, select, textarea {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: block;
+    }
+    /* Custom scrollbar for links list */
+    .links-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .links-list::-webkit-scrollbar-track {
+      background: var(--bg-surface);
+      border-radius: 10px;
+    }
+    .links-list::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Navbar -->
+    <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+        <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+      <div class="flex items-center gap-2">
+        <i class="fas fa-link text-2xl" style="color: var(--accent);"></i>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">url shortener</span></h1>
+      </div>
+      <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- Left: Shorten Form -->
+      <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+        <h2 class="text-2xl font-bold mb-4"><i class="fas fa-scissors mr-2" style="color: var(--accent);"></i>Shorten URL</h2>
+        
+        <!-- Long URL Input -->
+        <div class="mb-4">
+          <label>Long URL</label>
+          <input type="url" id="longUrl" class="w-full" placeholder="https://example.com/very/long/url">
+        </div>
+
+        <!-- Custom Alias (Optional) -->
+        <div class="mb-4">
+          <label>Custom Alias (optional)</label>
+          <div class="flex items-center gap-2">
+            <span class="text-custom-secondary text-sm bg-custom-surface px-2 py-2 rounded-l-xl border border-custom border-r-0">omnitext.cc/</span>
+            <input type="text" id="customSlug" class="flex-1 rounded-l-none" placeholder="my-custom-link">
+          </div>
+          <p class="text-xs text-custom-secondary mt-1">Leave empty for random 6-character code</p>
+        </div>
+
+        <!-- Shorten Button -->
+        <button id="shortenBtn" class="w-full btn-custom rounded-full py-3 font-semibold flex items-center justify-center gap-2 mb-4">
+          <i class="fas fa-magic"></i> Shorten URL
+        </button>
+
+        <!-- Result Box -->
+        <div id="resultBox" class="hidden mt-4 p-3 rounded-xl bg-custom-surface border border-custom">
+          <div class="flex justify-between items-center flex-wrap gap-2">
+            <span class="text-sm text-custom-secondary">Shortened URL:</span>
+            <div class="flex gap-2">
+              <code id="shortUrlResult" class="text-sm text-[var(--accent)] break-all"></code>
+              <button id="copyResultBtn" class="text-sm btn-custom rounded-full px-3 py-0.5 hidden"><i class="fas fa-copy"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="mt-6 p-4 rounded-xl bg-custom-surface border border-custom">
+          <div class="flex items-start gap-3">
+            <i class="fas fa-shield-alt text-[var(--accent)] mt-1"></i>
+            <div class="text-sm text-custom-secondary">
+              <p class="font-semibold text-[var(--text-primary)] mb-1">🔒 100% Private</p>
+              <p>All URLs are stored only in your browser's local storage. No data is sent to any server. Your links never leave your device.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Links Management -->
+      <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-2xl font-bold"><i class="fas fa-list mr-2" style="color: var(--accent);"></i>Your Links</h2>
+          <button id="clearAllBtn" class="text-xs btn-custom rounded-full px-3 py-1 flex items-center gap-1">
+            <i class="fas fa-trash"></i> Clear All
+          </button>
+        </div>
+        
+        <div id="linksList" class="links-list max-h-[400px] overflow-y-auto space-y-3">
+          <div class="text-center text-custom-secondary py-8">
+            <i class="fas fa-inbox text-3xl mb-2 block"></i>
+            <p>No links yet. Shorten your first URL!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-custom-secondary text-sm mt-12 pt-6 border-t border-custom">
+      <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">URL Shortener</a> • Free, private, no tracking</p>
+    </footer>
+  </div>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "URL Shortener by OmniText Utility",
+    "description": "Free, privacy-first URL shortener with custom aliases and local storage.",
+    "url": "https://omnitextutility.com/tools/url-shortener",
+    "applicationCategory": "Utility",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // ----- Dark Mode Toggle -----
+      const toggleBtn = document.getElementById('darkModeToggle');
+      const body = document.body;
+      const storedTheme = localStorage.getItem('urls-theme');
+      if (storedTheme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      } else {
+        body.classList.remove('light-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      }
+      toggleBtn.addEventListener('click', () => {
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          localStorage.setItem('urls-theme', 'dark');
+          toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+        } else {
+          body.classList.add('light-mode');
+          localStorage.setItem('urls-theme', 'light');
+          toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+      });
+
+      // ----- Data Management (LocalStorage) -----
+      let links = JSON.parse(localStorage.getItem('omnitext-links')) || [];
+      
+      // Base domain (simulated - this is just a demo domain)
+      const BASE_URL = 'omnitext.cc/';
+      
+      function saveLinks() {
+        localStorage.setItem('omnitext-links', JSON.stringify(links));
+        renderLinksList();
+      }
+
+      // Generate random 6-character code
+      function generateRandomSlug() {
+        const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let result = '';
+        for (let i = 0; i < 6; i++) {
+          result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+      }
+
+      // Check if slug already exists
+      function isSlugTaken(slug) {
+        return links.some(link => link.slug === slug);
+      }
+
+      // Validate URL format
+      function isValidUrl(string) {
+        try {
+          const url = new URL(string);
+          return url.protocol === 'http:' || url.protocol === 'https:';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // Shorten URL
+      function shortenUrl() {
+        const longUrlInput = document.getElementById('longUrl');
+        const customSlugInput = document.getElementById('customSlug');
+        const longUrl = longUrlInput.value.trim();
+        let customSlug = customSlugInput.value.trim();
+        
+        // Clear previous result display
+        const resultBox = document.getElementById('resultBox');
+        const shortUrlSpan = document.getElementById('shortUrlResult');
+        const copyBtn = document.getElementById('copyResultBtn');
+        
+        // Validation
+        if (!longUrl) {
+          alert('Please enter a URL');
+          return;
+        }
+        
+        if (!isValidUrl(longUrl)) {
+          alert('Please enter a valid URL starting with http:// or https://');
+          return;
+        }
+        
+        // Check for duplicate long URL (return existing short link)
+        const existingLink = links.find(link => link.longUrl === longUrl);
+        if (existingLink) {
+          shortUrlSpan.textContent = BASE_URL + existingLink.slug;
+          resultBox.classList.remove('hidden');
+          copyBtn.classList.remove('hidden');
+          gsap.fromTo(resultBox, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.3 });
+          return;
+        }
+        
+        // Handle custom slug
+        let finalSlug = customSlug;
+        if (finalSlug) {
+          // Validate custom slug (only alphanumeric and hyphens)
+          if (!/^[a-zA-Z0-9\-]+$/.test(finalSlug)) {
+            alert('Custom alias can only contain letters, numbers, and hyphens');
+            return;
+          }
+          if (isSlugTaken(finalSlug)) {
+            alert('This custom alias is already taken. Please choose another.');
+            return;
+          }
+        } else {
+          // Generate random slug until unique
+          do {
+            finalSlug = generateRandomSlug();
+          } while (isSlugTaken(finalSlug));
+        }
+        
+        // Save new link
+        const newLink = {
+          longUrl: longUrl,
+          slug: finalSlug,
+          createdAt: new Date().toISOString(),
+          clicks: 0
+        };
+        links.push(newLink);
+        saveLinks();
+        
+        // Display result
+        shortUrlSpan.textContent = BASE_URL + finalSlug;
+        resultBox.classList.remove('hidden');
+        copyBtn.classList.remove('hidden');
+        
+        // Clear inputs
+        longUrlInput.value = '';
+        customSlugInput.value = '';
+        
+        // Animation for result
+        gsap.fromTo(resultBox, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.3 });
+        
+        // Focus back on URL input
+        longUrlInput.focus();
+      }
+      
+      // Copy to clipboard
+      function copyShortUrl() {
+        const shortUrlText = document.getElementById('shortUrlResult').textContent;
+        if (shortUrlText) {
+          navigator.clipboard.writeText('https://' + shortUrlText).then(() => {
+            const copyResultBtn = document.getElementById('copyResultBtn');
+            const originalHtml = copyResultBtn.innerHTML;
+            copyResultBtn.innerHTML = '<i class="fas fa-check"></i>';
+            setTimeout(() => {
+              copyResultBtn.innerHTML = originalHtml;
+            }, 1500);
+          }).catch(() => alert('Failed to copy'));
+        }
+      }
+      
+      // Copy link from list
+      function copyLink(slug) {
+        const fullUrl = 'https://' + BASE_URL + slug;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+          // Show temporary feedback on the specific button
+          const btns = document.querySelectorAll('.copy-link-btn');
+          for (let btn of btns) {
+            if (btn.getAttribute('data-slug') === slug) {
+              const originalHtml = btn.innerHTML;
+              btn.innerHTML = '<i class="fas fa-check"></i>';
+              setTimeout(() => {
+                btn.innerHTML = originalHtml;
+              }, 1000);
+              break;
+            }
+          }
+        }).catch(() => alert('Failed to copy'));
+      }
+      
+      // Delete link
+      function deleteLink(slug) {
+        if (confirm('Are you sure you want to delete this shortened link?')) {
+          links = links.filter(link => link.slug !== slug);
+          saveLinks();
+          gsap.fromTo('#linksList', { opacity: 0 }, { opacity: 1, duration: 0.2 });
+        }
+      }
+      
+      // Clear all links
+      function clearAllLinks() {
+        if (links.length === 0) return;
+        if (confirm('Are you sure you want to delete ALL your shortened links? This cannot be undone.')) {
+          links = [];
+          saveLinks();
+          gsap.fromTo('#linksList', { opacity: 0 }, { opacity: 1, duration: 0.2 });
+        }
+      }
+      
+      // Render links list
+      function renderLinksList() {
+        const container = document.getElementById('linksList');
+        if (!container) return;
+        
+        if (links.length === 0) {
+          container.innerHTML = `
+            <div class="text-center text-custom-secondary py-8">
+              <i class="fas fa-inbox text-3xl mb-2 block"></i>
+              <p>No links yet. Shorten your first URL!</p>
+            </div>
+          `;
+          return;
+        }
+        
+        // Sort by newest first
+        const sortedLinks = [...links].reverse();
+        
+        container.innerHTML = sortedLinks.map(link => `
+          <div class="p-3 rounded-xl bg-custom-surface border border-custom hover:border-[var(--accent)] transition-all link-item" data-slug="${link.slug}">
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between items-start gap-2 flex-wrap">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-1">
+                    <i class="fas fa-link text-[var(--accent)] text-xs"></i>
+                    <span class="text-xs text-custom-secondary">Short link:</span>
+                  </div>
+                  <code class="text-sm font-mono text-[var(--accent)] break-all">${BASE_URL}${escapeHtml(link.slug)}</code>
+                </div>
+                <div class="flex gap-1 flex-shrink-0">
+                  <button class="copy-link-btn btn-custom rounded-full p-1.5 text-xs" data-slug="${escapeHtml(link.slug)}" title="Copy link">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                  <button class="delete-link-btn btn-custom rounded-full p-1.5 text-xs" data-slug="${escapeHtml(link.slug)}" title="Delete">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <i class="fas fa-arrow-right text-[var(--accent)] text-xs"></i>
+                  <span class="text-xs text-custom-secondary">Original URL:</span>
+                </div>
+                <p class="text-xs text-custom-secondary truncate" title="${escapeHtml(link.longUrl)}">${escapeHtml(truncateUrl(link.longUrl, 60))}</p>
+              </div>
+              <div class="flex justify-between items-center text-xs text-custom-secondary mt-1">
+                <span><i class="far fa-calendar-alt mr-1"></i>${formatDate(link.createdAt)}</span>
+                <span><i class="fas fa-chart-line mr-1"></i>${link.clicks || 0} clicks</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        
+        // Attach event listeners to dynamically created buttons
+        document.querySelectorAll('.copy-link-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const slug = btn.getAttribute('data-slug');
+            copyLink(slug);
+          });
+        });
+        
+        document.querySelectorAll('.delete-link-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const slug = btn.getAttribute('data-slug');
+            deleteLink(slug);
+          });
+        });
+      }
+      
+      // Helper: escape HTML
+      function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+          if (m === '&') return '&amp;';
+          if (m === '<') return '&lt;';
+          if (m === '>') return '&gt;';
+          return m;
+        });
+      }
+      
+      // Helper: truncate URL
+      function truncateUrl(url, maxLength) {
+        if (!url) return '';
+        if (url.length <= maxLength) return url;
+        return url.substring(0, maxLength) + '...';
+      }
+      
+      // Helper: format date
+      function formatDate(dateString) {
+        if (!dateString) return 'Just now';
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+        
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins} min ago`;
+        if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+        if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+        return date.toLocaleDateString();
+      }
+      
+      // ----- Event Listeners -----
+      document.getElementById('shortenBtn').addEventListener('click', shortenUrl);
+      document.getElementById('copyResultBtn').addEventListener('click', copyShortUrl);
+      document.getElementById('clearAllBtn').addEventListener('click', clearAllLinks);
+      
+      // Enter key in URL input
+      document.getElementById('longUrl').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') shortenUrl();
+      });
+      
+      // Initial render
+      renderLinksList();
+      
+      // GSAP Entrance Animation
+      gsap.fromTo(".grid > div", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: "power3.out" });
+      
+      // Hide result box on new input
+      document.getElementById('longUrl').addEventListener('input', () => {
+        document.getElementById('resultBox').classList.add('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>

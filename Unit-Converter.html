@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Unit Converter – OmniText Utility | Length, Weight, Temp, Area, Volume</title>
+  <meta name="description" content="Free, precise unit converter for length, weight, temperature, area, volume and more. Real‑time bidirectional conversion, dark mode, copy result, 100% private.">
+  <meta name="keywords" content="unit converter, length converter, weight converter, temperature converter, area converter, volume converter, metric imperial">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/unit-converter">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+
+  <style>
+    /* Custom color palette – matching OmniText Utility */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+      --input-focus: rgba(109, 93, 110, 0.4);
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .card-custom {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      border-radius: 9999px;
+      padding: 0.5rem 1rem;
+      font-weight: 500;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    select, input {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 1rem;
+      padding: 0.6rem 1rem;
+      transition: all 0.2s;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--input-focus);
+    }
+    .conversion-row {
+      background-color: var(--bg-surface);
+      border-radius: 1.25rem;
+      padding: 1rem;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .category-tab {
+      padding: 0.5rem 1.25rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+    .category-tab.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .category-tab:hover:not(.active) {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body class="antialiased">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- Navbar -->
+  <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+      <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+    <div class="flex items-center gap-2">
+      <i class="fas fa-ruler-combined -alt-h text-2xl" style="color: var(--accent);"></i>
+      <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">unit converter</span></h1>
+    </div>
+    <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+      <i class="fas fa-moon"></i> <span>Dark Mode</span>
+    </button>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card-custom p-6 transition-all">
+    <h2 class="text-2xl font-bold mb-2"><i class="fas fa-calculator mr-2" style="color: var(--accent);"></i>Precision Unit Converter</h2>
+    <p class="text-custom-secondary mb-6">Convert length, weight, temperature, area, volume — instant and accurate.</p>
+
+    <!-- Category Switcher -->
+    <div class="flex flex-wrap gap-2 mb-8" id="categoryTabs">
+      <button data-category="length" class="category-tab active">📏 Length</button>
+      <button data-category="weight" class="category-tab">⚖️ Weight / Mass</button>
+      <button data-category="temp" class="category-tab">🌡️ Temperature</button>
+      <button data-category="area" class="category-tab">📐 Area</button>
+      <button data-category="volume" class="category-tab">🧊 Volume</button>
+    </div>
+
+    <!-- Conversion Panel (dynamic) -->
+    <div id="conversionPanel">
+      <!-- Length units (default) -->
+      <div id="lengthPanel" class="grid md:grid-cols-2 gap-5">
+        <div class="conversion-row">
+          <label class="block text-sm font-medium mb-2">From</label>
+          <select id="lengthFrom" class="w-full mb-3"></select>
+          <div class="relative">
+            <input type="number" id="lengthValue" value="1" step="any" class="w-full pr-12" placeholder="Enter value">
+            <button class="copy-input-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-target="lengthValue"><i class="fas fa-copy text-sm"></i></button>
+          </div>
+        </div>
+        <div class="conversion-row">
+          <label class="block text-sm font-medium mb-2">To</label>
+          <select id="lengthTo" class="w-full mb-3"></select>
+          <div class="relative">
+            <input type="text" id="lengthResult" readonly class="w-full pr-12 bg-custom-surface cursor-text" placeholder="Result">
+            <button class="copy-result-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-result="lengthResult"><i class="fas fa-copy text-sm"></i></button>
+          </div>
+        </div>
+      </div>
+      <!-- Weight panel (hidden by default) -->
+      <div id="weightPanel" class="grid md:grid-cols-2 gap-5 hidden">
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">From</label><select id="weightFrom" class="w-full mb-3"></select><div class="relative"><input type="number" id="weightValue" value="1" step="any" class="w-full pr-12"><button class="copy-input-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-target="weightValue"><i class="fas fa-copy text-sm"></i></button></div></div>
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">To</label><select id="weightTo" class="w-full mb-3"></select><div class="relative"><input type="text" id="weightResult" readonly class="w-full pr-12 bg-custom-surface"><button class="copy-result-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-result="weightResult"><i class="fas fa-copy text-sm"></i></button></div></div>
+      </div>
+      <!-- Temperature panel -->
+      <div id="tempPanel" class="grid md:grid-cols-2 gap-5 hidden">
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">From</label><select id="tempFrom" class="w-full mb-3"></select><div class="relative"><input type="number" id="tempValue" value="0" step="any" class="w-full pr-12"><button class="copy-input-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-target="tempValue"><i class="fas fa-copy text-sm"></i></button></div></div>
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">To</label><select id="tempTo" class="w-full mb-3"></select><div class="relative"><input type="text" id="tempResult" readonly class="w-full pr-12 bg-custom-surface"><button class="copy-result-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-result="tempResult"><i class="fas fa-copy text-sm"></i></button></div></div>
+      </div>
+      <!-- Area panel -->
+      <div id="areaPanel" class="grid md:grid-cols-2 gap-5 hidden">
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">From</label><select id="areaFrom" class="w-full mb-3"></select><div class="relative"><input type="number" id="areaValue" value="1" step="any" class="w-full pr-12"><button class="copy-input-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-target="areaValue"><i class="fas fa-copy text-sm"></i></button></div></div>
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">To</label><select id="areaTo" class="w-full mb-3"></select><div class="relative"><input type="text" id="areaResult" readonly class="w-full pr-12 bg-custom-surface"><button class="copy-result-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-result="areaResult"><i class="fas fa-copy text-sm"></i></button></div></div>
+      </div>
+      <!-- Volume panel -->
+      <div id="volumePanel" class="grid md:grid-cols-2 gap-5 hidden">
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">From</label><select id="volumeFrom" class="w-full mb-3"></select><div class="relative"><input type="number" id="volumeValue" value="1" step="any" class="w-full pr-12"><button class="copy-input-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-target="volumeValue"><i class="fas fa-copy text-sm"></i></button></div></div>
+        <div class="conversion-row"><label class="block text-sm font-medium mb-2">To</label><select id="volumeTo" class="w-full mb-3"></select><div class="relative"><input type="text" id="volumeResult" readonly class="w-full pr-12 bg-custom-surface"><button class="copy-result-btn absolute right-2 top-1/2 -translate-y-1/2 text-custom-secondary hover:text-[var(--accent)] transition" data-result="volumeResult"><i class="fas fa-copy text-sm"></i></button></div></div>
+      </div>
+    </div>
+
+    <!-- Additional features row: reset & live update -->
+    <div class="flex flex-wrap justify-between items-center mt-8 pt-2 text-sm text-custom-secondary">
+      <div class="flex gap-3 items-center">
+        <i class="fas fa-sync-alt"></i> <span>Real‑time updates</span>
+        <span class="w-px h-4 bg-border-light mx-1"></span>
+        <i class="fas fa-chart-line"></i> <span>High precision</span>
+      </div>
+      <button id="resetAllBtn" class="btn-custom text-xs py-1.5 px-4 flex items-center gap-1"><i class="fas fa-undo-alt"></i> Reset all fields</button>
+    </div>
+  </div>
+
+  <!-- Note: privacy + info -->
+  <div class="mt-8 p-4 rounded-xl bg-custom-surface border border-custom text-center">
+    <div class="flex items-center justify-center gap-2 text-sm">
+      <i class="fas fa-shield-alt text-[var(--accent)]"></i>
+      <span class="text-custom-secondary">100% local conversion — no data sent to any server. Instant, accurate, unlimited.</span>
+    </div>
+  </div>
+
+  <footer class="text-center text-custom-secondary text-sm mt-10 pt-6 border-t border-custom">
+    <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Unit Converter</a> • Length, Weight, Temperature, Area, Volume</p>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // Dark mode toggle
+    const toggleBtn = document.getElementById('darkModeToggle');
+    const body = document.body;
+    const storedTheme = localStorage.getItem('unit-theme');
+    if (storedTheme === 'light') {
+      body.classList.add('light-mode');
+      toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+    } else {
+      body.classList.remove('light-mode');
+      toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+    }
+    toggleBtn.addEventListener('click', () => {
+      if (body.classList.contains('light-mode')) {
+        body.classList.remove('light-mode');
+        localStorage.setItem('unit-theme', 'dark');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      } else {
+        body.classList.add('light-mode');
+        localStorage.setItem('unit-theme', 'light');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      }
+    });
+
+    // ---------- UNIT DEFINITIONS & CONVERSION LOGIC ----------
+    // Base units: each category stores conversion factors to a reference unit (SI meters, grams, kelvin, square meters, cubic meters)
+    const categories = {
+      length: { refName: 'meter', units: { 'meter': 1, 'kilometer': 1000, 'centimeter': 0.01, 'millimeter': 0.001, 'micrometer': 1e-6, 'nanometer': 1e-9, 'mile': 1609.344, 'yard': 0.9144, 'foot': 0.3048, 'inch': 0.0254, 'nautical mile': 1852 } },
+      weight: { refName: 'gram', units: { 'gram': 1, 'kilogram': 1000, 'milligram': 0.001, 'metric ton': 1e6, 'pound': 453.59237, 'ounce': 28.349523125, 'stone': 6350.29318, 'carat': 0.2 } },
+      area: { refName: 'sq meter', units: { 'sq meter': 1, 'sq kilometer': 1e6, 'sq centimeter': 0.0001, 'sq millimeter': 1e-6, 'sq mile': 2589988.110336, 'sq yard': 0.83612736, 'sq foot': 0.09290304, 'sq inch': 0.00064516, 'hectare': 10000, 'acre': 4046.8564224 } },
+      volume: { refName: 'cubic meter', units: { 'cubic meter': 1, 'liter': 0.001, 'milliliter': 1e-6, 'cubic foot': 0.028316846592, 'cubic inch': 1.6387064e-5, 'gallon (US)': 0.003785411784, 'gallon (UK)': 0.00454609, 'quart (US)': 0.000946352946, 'pint (US)': 0.000473176473, 'cup': 0.0002365882365 } }
+    };
+    // Temperature uses special formulas
+    const tempUnits = ['Celsius', 'Fahrenheit', 'Kelvin'];
+    
+    function convertTemperature(value, fromUnit, toUnit) {
+      let celsius;
+      if (fromUnit === 'Celsius') celsius = value;
+      else if (fromUnit === 'Fahrenheit') celsius = (value - 32) * 5/9;
+      else celsius = value - 273.15;
+      if (toUnit === 'Celsius') return celsius;
+      if (toUnit === 'Fahrenheit') return celsius * 9/5 + 32;
+      return celsius + 273.15;
+    }
+
+    function convertUnit(value, fromUnit, toUnit, category) {
+      if (category === 'temp') {
+        return convertTemperature(value, fromUnit, toUnit);
+      }
+      const cat = categories[category];
+      if (!cat) return NaN;
+      const factorFrom = cat.units[fromUnit];
+      const factorTo = cat.units[toUnit];
+      if (!factorFrom || !factorTo) return NaN;
+      const baseValue = value * factorFrom;
+      return baseValue / factorTo;
+    }
+
+    // Populate selectors dynamically
+    function populateSelects() {
+      // Length
+      const lengthUnits = Object.keys(categories.length.units);
+      const lengthFrom = document.getElementById('lengthFrom');
+      const lengthTo = document.getElementById('lengthTo');
+      lengthUnits.forEach(u => { lengthFrom.innerHTML += `<option value="${u}">${u}</option>`; lengthTo.innerHTML += `<option value="${u}">${u}</option>`; });
+      lengthFrom.value = 'meter'; lengthTo.value = 'foot';
+      // Weight
+      const weightUnits = Object.keys(categories.weight.units);
+      const weightFrom = document.getElementById('weightFrom');
+      const weightTo = document.getElementById('weightTo');
+      weightUnits.forEach(u => { weightFrom.innerHTML += `<option value="${u}">${u}</option>`; weightTo.innerHTML += `<option value="${u}">${u}</option>`; });
+      weightFrom.value = 'kilogram'; weightTo.value = 'pound';
+      // Temperature
+      const tempFrom = document.getElementById('tempFrom');
+      const tempTo = document.getElementById('tempTo');
+      tempUnits.forEach(u => { tempFrom.innerHTML += `<option value="${u}">${u}</option>`; tempTo.innerHTML += `<option value="${u}">${u}</option>`; });
+      tempFrom.value = 'Celsius'; tempTo.value = 'Fahrenheit';
+      // Area
+      const areaUnits = Object.keys(categories.area.units);
+      const areaFrom = document.getElementById('areaFrom');
+      const areaTo = document.getElementById('areaTo');
+      areaUnits.forEach(u => { areaFrom.innerHTML += `<option value="${u}">${u}</option>`; areaTo.innerHTML += `<option value="${u}">${u}</option>`; });
+      areaFrom.value = 'sq meter'; areaTo.value = 'sq foot';
+      // Volume
+      const volumeUnits = Object.keys(categories.volume.units);
+      const volumeFrom = document.getElementById('volumeFrom');
+      const volumeTo = document.getElementById('volumeTo');
+      volumeUnits.forEach(u => { volumeFrom.innerHTML += `<option value="${u}">${u}</option>`; volumeTo.innerHTML += `<option value="${u}">${u}</option>`; });
+      volumeFrom.value = 'liter'; volumeTo.value = 'gallon (US)';
+    }
+
+    // Update a single conversion group
+    function updateConversion(category, valueId, fromId, toId, resultId) {
+      const input = document.getElementById(valueId);
+      let rawValue = parseFloat(input.value);
+      if (isNaN(rawValue)) rawValue = 0;
+      const fromUnit = document.getElementById(fromId).value;
+      const toUnit = document.getElementById(toId).value;
+      let converted;
+      if (category === 'temp') {
+        converted = convertTemperature(rawValue, fromUnit, toUnit);
+      } else {
+        converted = convertUnit(rawValue, fromUnit, toUnit, category);
+      }
+      const resultField = document.getElementById(resultId);
+      if (resultField) {
+        resultField.value = converted.toFixed(6).replace(/\.?0+$/, '');
+      }
+    }
+
+    // Attach event listeners for each category
+    function bindEvents() {
+      const categoriesList = ['length', 'weight', 'temp', 'area', 'volume'];
+      categoriesList.forEach(cat => {
+        const valueId = `${cat}Value`;
+        const fromId = `${cat}From`;
+        const toId = `${cat}To`;
+        const resultId = `${cat}Result`;
+        const inputs = [valueId, fromId, toId].map(id => document.getElementById(id)).filter(el => el);
+        inputs.forEach(el => {
+          if (el) el.addEventListener('input', () => updateConversion(cat, valueId, fromId, toId, resultId));
+          if (el && el.tagName === 'SELECT') el.addEventListener('change', () => updateConversion(cat, valueId, fromId, toId, resultId));
+        });
+        // initial conversion
+        if (document.getElementById(valueId)) updateConversion(cat, valueId, fromId, toId, resultId);
+      });
+    }
+
+    // Tab switching
+    function switchCategory(category) {
+      const panels = ['lengthPanel', 'weightPanel', 'tempPanel', 'areaPanel', 'volumePanel'];
+      panels.forEach(panelId => {
+        const el = document.getElementById(panelId);
+        if (el) el.classList.add('hidden');
+      });
+      const activePanelId = `${category}Panel`;
+      const activePanel = document.getElementById(activePanelId);
+      if (activePanel) activePanel.classList.remove('hidden');
+      
+      document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.classList.remove('active');
+        if (tab.getAttribute('data-category') === category) tab.classList.add('active');
+      });
+    }
+
+    // Copy functionality: copy result or input value
+    function setupCopyButtons() {
+      document.querySelectorAll('.copy-result-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const resultId = btn.getAttribute('data-result');
+          const resultField = document.getElementById(resultId);
+          if (resultField && resultField.value) {
+            await navigator.clipboard.writeText(resultField.value);
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i>';
+            setTimeout(() => { btn.innerHTML = original; }, 1000);
+          } else {
+            alert('No value to copy');
+          }
+        });
+      });
+      document.querySelectorAll('.copy-input-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const targetId = btn.getAttribute('data-target');
+          const inputField = document.getElementById(targetId);
+          if (inputField && inputField.value !== undefined) {
+            await navigator.clipboard.writeText(inputField.value.toString());
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i>';
+            setTimeout(() => { btn.innerHTML = original; }, 1000);
+          }
+        });
+      });
+    }
+
+    function resetAll() {
+      const categoriesList = ['length', 'weight', 'temp', 'area', 'volume'];
+      categoriesList.forEach(cat => {
+        const valueField = document.getElementById(`${cat}Value`);
+        if (valueField) valueField.value = '1';
+        const fromSelect = document.getElementById(`${cat}From`);
+        const toSelect = document.getElementById(`${cat}To`);
+        if (cat === 'length') { if (fromSelect) fromSelect.value = 'meter'; if (toSelect) toSelect.value = 'foot'; }
+        else if (cat === 'weight') { if (fromSelect) fromSelect.value = 'kilogram'; if (toSelect) toSelect.value = 'pound'; }
+        else if (cat === 'temp') { if (fromSelect) fromSelect.value = 'Celsius'; if (toSelect) toSelect.value = 'Fahrenheit'; }
+        else if (cat === 'area') { if (fromSelect) fromSelect.value = 'sq meter'; if (toSelect) toSelect.value = 'sq foot'; }
+        else if (cat === 'volume') { if (fromSelect) fromSelect.value = 'liter'; if (toSelect) toSelect.value = 'gallon (US)'; }
+        updateConversion(cat, `${cat}Value`, `${cat}From`, `${cat}To`, `${cat}Result`);
+      });
+    }
+
+    // Init
+    populateSelects();
+    bindEvents();
+    setupCopyButtons();
+    switchCategory('length');
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    // Category tab listeners
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        switchCategory(tab.getAttribute('data-category'));
+      });
+    });
+    
+    // GSAP entrance animation
+    gsap.fromTo(".card-custom", { opacity: 0, y: 35 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" });
+    gsap.fromTo(".category-tab", { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.05, delay: 0.2, duration: 0.4 });
+    gsap.fromTo(".conversion-row", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, stagger: 0.07, delay: 0.3 });
+  })();
+</script>
+</body>
+</html>

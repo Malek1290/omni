@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Diff Checker – OmniText Utility | Compare Text, Code & Files</title>
+  <meta name="description" content="Free, private diff checker. Compare text, code, or files side‑by‑side, find additions, deletions, and line changes instantly. No upload – all processing is local.">
+  <meta name="keywords" content="diff checker, text compare, code diff, file comparison, jsdiff, side by side diff">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/diff-checker">
+  
+  <!-- Tailwind CSS + Font Awesome + GSAP -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- jsdiff library -->
+  <script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  <style>
+    /* Custom color variables (matching OmniText palette) */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+      --diff-added: #14532d80;  /* green with transparency */
+      --diff-removed: #7f1d1d80; /* red with transparency */
+      --diff-unchanged: transparent;
+    }
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+      --diff-added: #dcfce7;
+      --diff-removed: #fee2e2;
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.2s;
+    }
+    .bg-custom-card { background-color: var(--bg-card); }
+    .bg-custom-surface { background-color: var(--bg-surface); }
+    .border-custom { border-color: var(--border-light); }
+    .btn-custom {
+      background-color: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+    .btn-custom:hover {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .diff-pane {
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      padding: 0.5rem;
+      height: 400px;
+      overflow-y: auto;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .diff-line {
+      display: flex;
+      border-bottom: 1px solid var(--border-light);
+      font-family: monospace;
+    }
+    .line-number {
+      width: 45px;
+      text-align: right;
+      padding: 0 8px;
+      user-select: none;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+    }
+    .line-content {
+      flex: 1;
+      padding: 2px 8px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .added .line-content { background-color: var(--diff-added); }
+    .removed .line-content { background-color: var(--diff-removed); }
+    .unchanged .line-content { background-color: var(--diff-unchanged); }
+    .dropzone-active {
+      border: 2px dashed var(--accent);
+      background: var(--bg-surface);
+      transition: all 0.2s;
+    }
+  </style>
+</head>
+<body class="antialiased">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- navbar -->
+  <div class="flex flex-wrap justify-between items-center pb-6 mb-6 border-b border-custom">
+      <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+  <i class="fas fa-arrow-left"></i> <span>Back to Home</span>
+</a>
+    <div class="flex items-center gap-2">
+      <i class="fas fa-code-branch text-2xl" style="color: var(--accent);"></i>
+      <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">OmniText Utility <span class="text-sm font-normal text-custom-secondary">diff checker</span></h1>
+    </div>
+    <button id="darkModeToggle" class="flex items-center gap-2 px-4 py-2 rounded-full border border-custom bg-custom-card text-custom-primary hover:bg-[var(--accent)] transition">
+      <i class="fas fa-moon"></i> <span>Dark Mode</span>
+    </button>
+  </div>
+
+  <!-- main controls card -->
+  <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card mb-6">
+    <h2 class="text-2xl font-bold mb-2"><i class="fas fa-arrows-alt-h mr-2" style="color: var(--accent);"></i>Text & File Comparison</h2>
+    <p class="text-custom-secondary mb-6">Paste text, drag & drop files, or upload directly. All differences are highlighted in real time.</p>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- left pane: Original -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label class="font-semibold flex items-center gap-1"><i class="fas fa-file-alt"></i> Original</label>
+          <div class="flex gap-2">
+            <label for="leftFileInput" class="btn-custom rounded-full text-xs px-2 py-1 cursor-pointer"><i class="fas fa-folder-open"></i> Upload</label>
+            <input type="file" id="leftFileInput" class="hidden" accept=".txt,.js,.html,.css,.json,.md,.py">
+            <button id="swapBtn" class="btn-custom rounded-full text-xs px-2 py-1" title="Swap"><i class="fas fa-exchange-alt"></i> Swap</button>
+          </div>
+        </div>
+        <div id="leftDropzone" class="rounded-xl border border-dashed border-custom p-1 transition">
+          <textarea id="leftText" rows="12" class="w-full p-3 bg-custom-surface rounded-lg border-none focus:ring-0 font-mono text-sm" placeholder="Paste original text or drop a file here..."></textarea>
+        </div>
+      </div>
+
+      <!-- right pane: Modified -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label class="font-semibold flex items-center gap-1"><i class="fas fa-edit"></i> Modified</label>
+          <label for="rightFileInput" class="btn-custom rounded-full text-xs px-2 py-1 cursor-pointer"><i class="fas fa-folder-open"></i> Upload</label>
+          <input type="file" id="rightFileInput" class="hidden" accept=".txt,.js,.html,.css,.json,.md,.py">
+        </div>
+        <div id="rightDropzone" class="rounded-xl border border-dashed border-custom p-1 transition">
+          <textarea id="rightText" rows="12" class="w-full p-3 bg-custom-surface rounded-lg border-none focus:ring-0 font-mono text-sm" placeholder="Paste modified text or drop a file here..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- options & stats bar -->
+    <div class="flex flex-wrap gap-6 mt-6 justify-between items-center">
+      <div class="flex gap-3">
+        <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="ignoreWhitespace" class="accent-[var(--accent)]"> Ignore whitespace</label>
+        <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="ignoreCase" class="accent-[var(--accent)]"> Ignore case</label>
+      </div>
+      <div class="flex gap-4 text-sm text-custom-secondary" id="statsArea">
+        <span><i class="fas fa-plus-circle text-green-500"></i> Added: <span id="addedCount">0</span></span>
+        <span><i class="fas fa-minus-circle text-red-500"></i> Removed: <span id="removedCount">0</span></span>
+        <span><i class="fas fa-equals"></i> Common: <span id="commonCount">0</span></span>
+        <span><i class="fas fa-chart-line"></i> Similarity: <span id="similarity">100</span>%</span>
+      </div>
+      <div>
+        <button id="compareBtn" class="btn-custom rounded-full px-5 py-1.5 text-sm font-semibold"><i class="fas fa-sync-alt"></i> Compare</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- results: side‑by‑side diff view -->
+  <div class="rounded-3xl p-6 shadow-xl border border-custom bg-custom-card">
+    <h3 class="text-xl font-bold mb-3"><i class="fas fa-eye mr-2" style="color: var(--accent);"></i>Comparison Result</h3>
+    <div class="grid md:grid-cols-2 gap-4" id="diffContainer">
+      <div class="bg-custom-surface rounded-xl p-3">
+        <div class="font-semibold mb-2 border-b border-custom pb-1">📄 Original (left)</div>
+        <div id="leftDiff" class="diff-pane">👉 Click "Compare" or edit text to see differences.</div>
+      </div>
+      <div class="bg-custom-surface rounded-xl p-3">
+        <div class="font-semibold mb-2 border-b border-custom pb-1">📝 Modified (right)</div>
+        <div id="rightDiff" class="diff-pane">👉 Click "Compare" or edit text to see differences.</div>
+      </div>
+    </div>
+    <p class="text-xs text-custom-secondary mt-4 text-center"><i class="fas fa-shield-alt"></i> All processing is local – your text never leaves your device.</p>
+  </div>
+
+  <footer class="text-center text-custom-secondary text-sm mt-10 pt-6 border-t border-custom">
+    <p>© 2025 OmniText Utility — <a href="#" class="hover:underline" style="color: var(--accent);">Diff Checker</a> • Instant, private, unlimited</p>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // --- Ensure Diff library is loaded ---
+    if (typeof window.Diff === 'undefined' && typeof diff === 'undefined') {
+      console.error('Diff library not loaded. Please check internet connection.');
+      document.getElementById('leftDiff').innerHTML = '<div class="text-red-500 p-4">⚠️ Diff library failed to load. Please refresh the page.</div>';
+      document.getElementById('rightDiff').innerHTML = '<div class="text-red-500 p-4">⚠️ Diff library failed to load.</div>';
+      return;
+    }
+    const DiffLib = window.Diff || window.diff;
+    
+    // Dark mode
+    const toggleBtn = document.getElementById('darkModeToggle');
+    const body = document.body;
+    const storedTheme = localStorage.getItem('diff-theme');
+    if (storedTheme === 'light') { body.classList.add('light-mode'); toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode'; }
+    else { body.classList.remove('light-mode'); toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode'; }
+    toggleBtn.addEventListener('click', () => {
+      if (body.classList.contains('light-mode')) {
+        body.classList.remove('light-mode');
+        localStorage.setItem('diff-theme', 'dark');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      } else {
+        body.classList.add('light-mode');
+        localStorage.setItem('diff-theme', 'light');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      }
+      performDiff();
+    });
+
+    // DOM elements
+    const leftText = document.getElementById('leftText');
+    const rightText = document.getElementById('rightText');
+    const leftDiffDiv = document.getElementById('leftDiff');
+    const rightDiffDiv = document.getElementById('rightDiff');
+    const compareBtn = document.getElementById('compareBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const ignoreWhitespace = document.getElementById('ignoreWhitespace');
+    const ignoreCase = document.getElementById('ignoreCase');
+    const addedSpan = document.getElementById('addedCount');
+    const removedSpan = document.getElementById('removedCount');
+    const commonSpan = document.getElementById('commonCount');
+    const similaritySpan = document.getElementById('similarity');
+    const leftFileInput = document.getElementById('leftFileInput');
+    const rightFileInput = document.getElementById('rightFileInput');
+
+    // Helper: read file as text
+    function readFileAsText(file, targetTextarea) {
+      const reader = new FileReader();
+      reader.onload = (e) => { targetTextarea.value = e.target.result; performDiff(); };
+      reader.readAsText(file);
+    }
+
+    leftFileInput.addEventListener('change', (e) => { if(e.target.files[0]) readFileAsText(e.target.files[0], leftText); });
+    rightFileInput.addEventListener('change', (e) => { if(e.target.files[0]) readFileAsText(e.target.files[0], rightText); });
+
+    // drag & drop zones
+    function setupDropZone(zone, textarea) {
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dropzone-active'); });
+      zone.addEventListener('dragleave', () => { zone.classList.remove('dropzone-active'); });
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dropzone-active');
+        const file = e.dataTransfer.files[0];
+        if (file) readFileAsText(file, textarea);
+      });
+    }
+    setupDropZone(document.getElementById('leftDropzone'), leftText);
+    setupDropZone(document.getElementById('rightDropzone'), rightText);
+
+    // swap contents
+    swapBtn.addEventListener('click', () => {
+      const temp = leftText.value;
+      leftText.value = rightText.value;
+      rightText.value = temp;
+      performDiff();
+    });
+
+    // escape HTML for safe display
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    // Core diff & render
+    function performDiff() {
+      if (!DiffLib || typeof DiffLib.diffLines !== 'function') {
+        leftDiffDiv.innerHTML = '<div class="text-red-500 p-4">⚠️ Diff library not ready. Please refresh.</div>';
+        rightDiffDiv.innerHTML = '<div class="text-red-500 p-4">⚠️ Diff library not ready.</div>';
+        return;
+      }
+
+      let oldVal = leftText.value;
+      let newVal = rightText.value;
+
+      if (ignoreWhitespace.checked) {
+        oldVal = oldVal.replace(/^\s+|\s+$/g, '').replace(/\n\s*\n/g, '\n');
+        newVal = newVal.replace(/^\s+|\s+$/g, '').replace(/\n\s*\n/g, '\n');
+      }
+      if (ignoreCase.checked) {
+        oldVal = oldVal.toLowerCase();
+        newVal = newVal.toLowerCase();
+      }
+
+      const changes = DiffLib.diffLines(oldVal, newVal);
+      
+      let leftLines = [];
+      let rightLines = [];
+      let addedTotal = 0, removedTotal = 0, commonTotal = 0;
+
+      for (let change of changes) {
+        const lines = change.value.split(/\r?\n/);
+        if (lines[lines.length-1] === '') lines.pop();
+        if (change.added) {
+          addedTotal += lines.length;
+          for (let i = 0; i < lines.length; i++) {
+            leftLines.push({ content: '', type: 'empty' });
+            rightLines.push({ content: lines[i], type: 'added' });
+          }
+        } else if (change.removed) {
+          removedTotal += lines.length;
+          for (let i = 0; i < lines.length; i++) {
+            leftLines.push({ content: lines[i], type: 'removed' });
+            rightLines.push({ content: '', type: 'empty' });
+          }
+        } else {
+          commonTotal += lines.length;
+          for (let i = 0; i < lines.length; i++) {
+            leftLines.push({ content: lines[i], type: 'unchanged' });
+            rightLines.push({ content: lines[i], type: 'unchanged' });
+          }
+        }
+      }
+
+      function renderSide(linesArray, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        if (linesArray.length === 0) {
+          container.innerHTML = '<div class="text-center text-custom-secondary p-4">✔ No differences</div>';
+          return;
+        }
+        let html = '';
+        for (let i = 0; i < linesArray.length; i++) {
+          const line = linesArray[i];
+          let contentClass = '';
+          if (line.type === 'added') contentClass = 'added';
+          else if (line.type === 'removed') contentClass = 'removed';
+          else contentClass = 'unchanged';
+          const lineNumber = i+1;
+          const escapedContent = escapeHtml(line.content || '');
+          html += `<div class="diff-line ${contentClass}">
+                      <div class="line-number">${lineNumber}</div>
+                      <div class="line-content">${escapedContent || '&nbsp;'}</div>
+                    </div>`;
+        }
+        container.innerHTML = html;
+      }
+
+      renderSide(leftLines, 'leftDiff');
+      renderSide(rightLines, 'rightDiff');
+
+      addedSpan.innerText = addedTotal;
+      removedSpan.innerText = removedTotal;
+      commonSpan.innerText = commonTotal;
+      const total = addedTotal + removedTotal + commonTotal;
+      const similarity = total > 0 ? ((commonTotal / total) * 100).toFixed(1) : 100;
+      similaritySpan.innerText = similarity;
+    }
+
+    // Event listeners
+    leftText.addEventListener('input', performDiff);
+    rightText.addEventListener('input', performDiff);
+    ignoreWhitespace.addEventListener('change', performDiff);
+    ignoreCase.addEventListener('change', performDiff);
+    compareBtn.addEventListener('click', performDiff);
+    
+    // initial
+    performDiff();
+
+    // GSAP animation
+    gsap.fromTo(".rounded-3xl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: "power3.out" });
+  })();
+</script>
+</body>
+</html>

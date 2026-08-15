@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>OmniText Utility – Word Counter | Free Online Text Analyzer</title>
+  <meta name="description" content="Free, accurate word counter tool. Count words, characters, sentences, paragraphs, reading time. No sign-up, private, works in your browser.">
+  <meta name="keywords" content="word counter, character counter, sentence counter, reading time, free seo tool, text analyzer">
+  <meta name="author" content="OmniText Utility">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://omnitextutility.com/tools/word-counter">
+  <meta property="og:title" content="Word Counter – OmniText Utility">
+  <meta property="og:description" content="Real‑time text statistics: words, characters, paragraphs, reading time. Clean & private.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <!-- Google Fonts + Font Awesome + GSAP -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7754053544314248"
+     crossorigin="anonymous"></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Same color palette as all OmniText tools */
+    :root {
+      --bg-primary: #393646;
+      --bg-card: #4F4557;
+      --bg-surface: #2e2a3a;
+      --text-primary: #F4EEE0;
+      --text-secondary: #d6cfc2;
+      --accent: #6D5D6E;
+      --accent-hover: #887a89;
+      --border-light: rgba(244, 238, 224, 0.15);
+      --shadow-sm: 0 12px 28px rgba(0,0,0,0.3);
+      --transition: all 0.25s ease;
+    }
+
+    body.light-mode {
+      --bg-primary: #F4EEE0;
+      --bg-card: #ffffff;
+      --bg-surface: #e8e0d4;
+      --text-primary: #393646;
+      --text-secondary: #4F4557;
+      --accent: #6D5D6E;
+      --accent-hover: #8b7a8c;
+      --border-light: rgba(57, 54, 70, 0.2);
+      --shadow-sm: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+      transition: background-color 0.3s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+    }
+
+    /* Navbar unified with other tools */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 16px 0 28px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 36px;
+    }
+    .logo h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .logo span {
+      font-size: 0.9rem;
+      font-weight: normal;
+      background: none;
+      color: var(--text-secondary);
+      margin-left: 8px;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+    }
+    .home-link, .theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 60px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .home-link i, .theme-toggle i {
+      font-size: 1rem;
+    }
+    .home-link:hover, .theme-toggle:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* Tool card */
+    .tool-card {
+      background: var(--bg-card);
+      border-radius: 32px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      margin-bottom: 32px;
+    }
+
+    .tool-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .tool-header h2 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .tool-header p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 260px;
+      padding: 20px;
+      font-size: 1rem;
+      font-family: 'Inter', monospace;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 24px;
+      color: var(--text-primary);
+      resize: vertical;
+      transition: border 0.2s;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      margin: 32px 0;
+    }
+    .stat-item {
+      background: var(--bg-surface);
+      border-radius: 24px;
+      padding: 18px 12px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .stat-number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      word-break: break-word;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .action-btn {
+      background: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-btn i {
+      font-size: 1rem;
+    }
+    .action-btn:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .privacy-note {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      padding: 18px;
+      border-radius: 48px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      border-top: 1px solid var(--border-light);
+      padding-top: 32px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ========== ENHANCED MOBILE RESPONSIVENESS ========== */
+    /* Tablet and smaller landscape adjustments */
+    @media (max-width: 768px) {
+      textarea {
+        font-size: 16px; /* prevents zoom on iOS */
+      }
+    }
+
+    @media (max-width: 650px) {
+      .container {
+        padding: 16px;
+      }
+      .tool-header h2 {
+        font-size: 1.8rem;
+      }
+      .stat-number {
+        font-size: 1.8rem;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .navbar {
+        flex-direction: column;
+        align-items: center;
+      }
+      .nav-buttons {
+        width: 100%;
+        justify-content: center;
+      }
+      .tool-card {
+        padding: 24px 20px;
+      }
+      .button-group {
+        gap: 12px;
+      }
+      .action-btn {
+        padding: 8px 20px;
+        font-size: 0.85rem;
+      }
+    }
+
+    /* Small mobile devices (<= 550px) — finer spacing */
+    @media (max-width: 550px) {
+      .navbar {
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .logo h1 {
+        font-size: 1.4rem;
+        text-align: center;
+      }
+      .logo span {
+        font-size: 0.75rem;
+        margin-left: 4px;
+        display: inline-block;
+      }
+      .home-link, .theme-toggle {
+        padding: 6px 14px;
+        font-size: 0.8rem;
+      }
+      .tool-header h2 {
+        font-size: 1.6rem;
+      }
+      .tool-header p {
+        font-size: 0.9rem;
+      }
+      .stat-item {
+        padding: 14px 8px;
+      }
+      .stat-number {
+        font-size: 1.7rem;
+      }
+      .stat-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    /* Ultra-compact phones (<= 480px): stack stats in single column for optimal readability */
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .tool-card {
+        padding: 20px 16px;
+        border-radius: 28px;
+      }
+      .stat-number {
+        font-size: 1.9rem;
+      }
+      .stat-label {
+        font-size: 0.75rem;
+      }
+      .button-group .action-btn {
+        padding: 8px 18px;
+        font-size: 0.8rem;
+        flex: 0 1 auto;
+      }
+      .privacy-note {
+        padding: 14px 12px;
+        font-size: 0.7rem;
+        border-radius: 32px;
+      }
+      footer {
+        margin-top: 32px;
+        padding-top: 24px;
+        font-size: 0.7rem;
+      }
+      .navbar .home-link, 
+      .navbar .theme-toggle {
+        padding: 5px 12px;
+        font-size: 0.75rem;
+      }
+      textarea {
+        height: 220px;
+        padding: 16px;
+      }
+    }
+
+    /* Extra small devices (<= 380px) fine tune text wrap & spacing */
+    @media (max-width: 380px) {
+      .logo h1 {
+        font-size: 1.2rem;
+      }
+      .logo span {
+        font-size: 0.65rem;
+        display: block;
+        margin-left: 0;
+        margin-top: 4px;
+      }
+      .nav-buttons {
+        gap: 8px;
+      }
+      .home-link, .theme-toggle {
+        padding: 4px 10px;
+        font-size: 0.7rem;
+      }
+      .tool-header h2 {
+        font-size: 1.4rem;
+      }
+      .stat-number {
+        font-size: 1.6rem;
+      }
+      .action-btn {
+        padding: 6px 14px;
+        font-size: 0.75rem;
+      }
+      .action-btn i {
+        font-size: 0.8rem;
+      }
+      .privacy-note i {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="navbar">
+         <a href="index.html" class="home-link"><i class="fas fa-arrow-left"></i>Back to Home</a>
+    <div class="logo">
+      <h1><i class="fas fa-file-alt"></i> OmniText Utility <span>word counter</span></h1>
+    </div>
+    <div class="nav-buttons">
+ 
+      <button class="theme-toggle" id="darkModeToggle" aria-label="Dark mode">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="tool-card" id="mainTool">
+    <div class="tool-header">
+      <h2><i class="fas fa-file-alt"></i> Word Counter</h2>
+      <p>Real‑time text analysis – words, characters, sentences, paragraphs & reading time</p>
+    </div>
+
+    <textarea id="textInput" placeholder="Type or paste your text here... (English or any language)"></textarea>
+
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-item"><div class="stat-number" id="wordCount">0</div><div class="stat-label">Words</div></div>
+      <div class="stat-item"><div class="stat-number" id="charCount">0</div><div class="stat-label">Characters</div></div>
+      <div class="stat-item"><div class="stat-number" id="charNoSpace">0</div><div class="stat-label">Chars (no space)</div></div>
+      <div class="stat-item"><div class="stat-number" id="sentenceCount">0</div><div class="stat-label">Sentences</div></div>
+      <div class="stat-item"><div class="stat-number" id="paraCount">0</div><div class="stat-label">Paragraphs</div></div>
+      <div class="stat-item"><div class="stat-number" id="readingTime">0</div><div class="stat-label">Reading time (min)</div></div>
+    </div>
+
+    <div class="button-group">
+      <button class="action-btn" id="clearBtn"><i class="fas fa-trash-alt"></i> Clear</button>
+      <button class="action-btn" id="copyBtn"><i class="fas fa-copy"></i> Copy Text</button>
+    </div>
+
+    <div class="privacy-note">
+      <i class="fas fa-shield-alt"></i> 100% private — nothing is sent to any server. All processing happens in your browser.
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 OmniText Utility — Part of essential toolbox • <a href="index.html">Word Counter</a> • <a href="#">More tools coming soon</a></p>
+  </footer>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Word Counter by OmniText Utility",
+  "description": "Free online word counter with character, sentence, paragraph and reading time metrics.",
+  "url": "https://omnitextutility.com/tools/word-counter",
+  "applicationCategory": "Utility",
+  "operatingSystem": "All",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<script>
+  (function() {
+    // ----- DARK MODE (localStorage) -----
+    const toggleBtn = document.getElementById('darkModeToggle');
+    const body = document.body;
+    const savedTheme = localStorage.getItem('wc-theme');
+    if (savedTheme === 'light') {
+      body.classList.add('light-mode');
+      toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+    } else {
+      body.classList.remove('light-mode');
+      toggleBtn.innerHTML = '<i class="fas fa-moon"></i> <span>Dark Mode</span>';
+    }
+    toggleBtn.addEventListener('click', () => {
+      if (body.classList.contains('light-mode')) {
+        body.classList.remove('light-mode');
+        localStorage.setItem('wc-theme', 'dark');
+        toggleBtn.innerHTML = '<i class="fas fa-moon"></i> <span>Dark Mode</span>';
+      } else {
+        body.classList.add('light-mode');
+        localStorage.setItem('wc-theme', 'light');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+      }
+    });
+
+    // ----- Word Counter Logic -----
+    const textarea = document.getElementById('textInput');
+    const wordSpan = document.getElementById('wordCount');
+    const charSpan = document.getElementById('charCount');
+    const charNoSpaceSpan = document.getElementById('charNoSpace');
+    const sentenceSpan = document.getElementById('sentenceCount');
+    const paraSpan = document.getElementById('paraCount');
+    const readingSpan = document.getElementById('readingTime');
+
+    function updateStats() {
+      let text = textarea.value;
+      let words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+      let chars = text.length;
+      let charsNoSpace = text.replace(/\s/g, '').length;
+      let sentences = 0;
+      if (text.trim().length > 0) {
+        sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
+      }
+      let paragraphs = text.split(/\n\s*\n/).filter(p => p.trim().length > 0).length;
+      if (text.trim() === '') paragraphs = 0;
+      let readingTime = words === 0 ? 0 : Math.ceil(words / 200);
+      
+      wordSpan.innerText = words;
+      charSpan.innerText = chars;
+      charNoSpaceSpan.innerText = charsNoSpace;
+      sentenceSpan.innerText = sentences;
+      paraSpan.innerText = paragraphs;
+      readingSpan.innerText = readingTime;
+    }
+    
+    textarea.addEventListener('input', updateStats);
+    updateStats();
+    
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      textarea.value = '';
+      updateStats();
+      textarea.focus();
+    });
+    
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        const originalText = document.getElementById('copyBtn').innerHTML;
+        document.getElementById('copyBtn').innerHTML = '<i class="fas fa-check"></i> Copied!';
+        setTimeout(() => {
+          document.getElementById('copyBtn').innerHTML = originalText;
+        }, 1500);
+      } catch (err) {
+        alert('Manual copy: Select text and press Ctrl+C');
+      }
+    });
+    
+    // GSAP animations
+    gsap.fromTo(".tool-card", 
+      { opacity: 0, y: 40 },
+      { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }
+    );
+    gsap.fromTo(".stat-item", 
+      { opacity: 0, scale: 0.95 },
+      { opacity: 1, scale: 1, duration: 0.5, stagger: 0.05, delay: 0.2, ease: "back.out(0.3)" }
+    );
+    gsap.fromTo(".button-group .action-btn", 
+      { opacity: 0, y: 15 },
+      { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, delay: 0.4 }
+    );
+    gsap.fromTo(".privacy-note", 
+      { opacity: 0 },
+      { opacity: 1, duration: 0.6, delay: 0.6 }
+    );
+  })();
+</script>
+</body>
+</html>
